@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Database Systems | Homework 3 | Fall 2026</title>
+<style>
+  :root{
+    --navy:#17324d;
+    --blue:#2563eb;
+    --light-blue:#eaf2ff;
+    --cyan:#0f766e;
+    --light-cyan:#e9f8f5;
+    --orange:#c2410c;
+    --light-orange:#fff3e8;
+    --purple:#6d28d9;
+    --light-purple:#f3edff;
+    --green:#166534;
+    --light-green:#ecfdf3;
+    --red:#b91c1c;
+    --light-red:#fff1f2;
+    --gray:#475569;
+    --light:#f8fafc;
+    --border:#d7dee8;
+    --dark:#172033;
+    --indigo:#4338ca;
+    --light-indigo:#eef2ff;
+    --pink:#be185d;
+    --light-pink:#fdf2f8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--dark);background:#eef2f7;line-height:1.58}
+  .page{max-width:980px;margin:24px auto;background:white;box-shadow:0 8px 35px rgba(15,23,42,.10);border-radius:14px;overflow:hidden}
+  header{color:white;background:linear-gradient(135deg,#0f3d2e,#0f766e 55%,#2563eb);padding:42px 52px 38px;position:relative}
+  header:after{content:"SQL";position:absolute;right:45px;top:28px;font-size:82px;font-weight:900;opacity:.08}
+  .course{font-size:14px;letter-spacing:2px;text-transform:uppercase;font-weight:700;opacity:.9}
+  h1{font-size:36px;line-height:1.15;margin:10px 0 12px}
+  .subtitle{font-size:19px;max-width:720px;color:#e4efff}
+  .meta{margin-top:24px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .meta div{background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.18);border-radius:9px;padding:10px 12px}
+  .meta small{display:block;opacity:.72;font-size:11px;text-transform:uppercase}
+  .meta strong{font-size:14px}
+  main{padding:34px 52px 50px}
+  h2{color:var(--navy);border-bottom:3px solid #dbeafe;padding-bottom:8px;margin:38px 0 18px;font-size:25px}
+  h3{color:var(--navy);margin:25px 0 10px;font-size:19px}
+  p{margin:8px 0}
+  .chapter{border-radius:13px;padding:18px 20px;margin:18px 0 25px;border-left:6px solid var(--blue);background:var(--light-blue)}
+  .chapter.ch2{border-left-color:var(--purple);background:var(--light-purple)}
+  .chapter.ch3{border-left-color:var(--orange);background:var(--light-orange)}
+  .chapter.ch4{border-left-color:var(--cyan);background:var(--light-cyan)}
+  .chapter.ch5{border-left-color:var(--indigo);background:var(--light-indigo)}
+  .chapter.tool{border-left-color:var(--cyan);background:var(--light-cyan)}
+  .chapter.ai{border-left-color:var(--indigo);background:var(--light-indigo)}
+  .chapter.deliver{border-left-color:var(--pink);background:var(--light-pink)}
+  .banner{background:#0f172a;color:#f8fafc;padding:14px 52px;font-size:14px;font-weight:600;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
+  .banner a{color:#93c5fd;font-weight:800;text-decoration:none}
+  .banner a:hover{text-decoration:underline}
+  .banner span.dot{opacity:.45}
+  .objective{background:white;border:1px solid var(--border);border-radius:10px;padding:15px 17px;margin-top:12px}
+  .objective strong{color:var(--blue)}
+  .time{display:inline-block;background:#0f172a;color:white;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700}
+  .points{float:right;background:#dbeafe;color:#1e40af;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800}
+  .task{border:1px solid var(--border);border-radius:12px;margin:18px 0;overflow:hidden;background:white;page-break-inside:avoid}
+  .task-head{background:#f8fafc;border-bottom:1px solid var(--border);padding:13px 16px}
+  .task-head b{font-size:16px}
+  .task-body{padding:16px}
+  ol,ul{padding-left:25px}
+  li{margin:5px 0}
+  pre{background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:9px;overflow:auto;font-size:13px;line-height:1.5;margin:10px 0;position:relative}
+  code{background:#eef2f7;padding:2px 5px;border-radius:4px;font-family:Consolas,Monaco,monospace;font-size:.92em}
+  pre code{background:none;padding:0;color:#e2e8f0}
+  /* syntax */
+  .kw{color:#7dd3fc;font-weight:600}
+  .fn{color:#93c5fd}
+  .str{color:#86efac}
+  .num{color:#fdba74}
+  .cmt{color:#64748b;font-style:italic}
+  .instruction{background:var(--light-green);border:1px solid #bbf7d0;border-left:5px solid #16a34a;border-radius:8px;padding:12px 14px;margin:12px 0}
+  .warning{background:var(--light-orange);border:1px solid #fed7aa;border-left:5px solid #ea580c;border-radius:8px;padding:12px 14px;margin:12px 0}
+  .submit{background:var(--light-purple);border:1px solid #ddd6fe;border-left:5px solid var(--purple);border-radius:8px;padding:12px 14px;margin:12px 0}
+  .credit{background:#ecfdf3;border:1px solid #bbf7d0;border-left:5px solid #166534;border-radius:8px;padding:10px 14px;margin:10px 0;font-size:13.5px}
+  .output-box{background:#1e3a5f;border-left:4px solid #2563eb;border-radius:8px;padding:12px 14px;margin:10px 0;font-family:Consolas,Monaco,monospace;font-size:12.5px;color:#bfdbfe;line-height:1.6}
+  .output-box .out-label{color:#93c5fd;font-size:11px;font-weight:800;letter-spacing:1px;margin-bottom:6px;font-family:Inter,sans-serif}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+  th{background:#17324d;color:white;text-align:left}
+  th,td{border:1px solid #d7dee8;padding:9px;vertical-align:top}
+  tr:nth-child(even){background:#f8fafc}
+  .checklist{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;background:#f8fafc;border:1px solid var(--border);padding:15px;border-radius:10px}
+  .ref{font-size:12px;color:#475569;background:#f8fafc;border-top:1px solid var(--border);padding:14px 16px;margin-top:25px}
+  .rubric td:last-child,.rubric th:last-child{text-align:center;font-weight:800}
+  .total{background:#dbeafe!important;font-weight:900}
+  .footer{background:#0f172a;color:#cbd5e1;padding:22px 52px;font-size:12px}
+  .footer strong{color:white}
+  a{color:#1d4ed8}
+  .small{font-size:13px;color:var(--gray)}
+  .tag{display:inline-block;border-radius:5px;padding:2px 7px;background:#e2e8f0;color:#334155;font-size:11px;font-weight:700}
+  /* copy button */
+  .copy-btn{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#cbd5e1;border-radius:6px;padding:3px 10px;font-size:11px;cursor:pointer;font-family:Inter,sans-serif;transition:background .18s}
+  .copy-btn:hover{background:rgba(255,255,255,.25);color:#fff}
+  .copy-btn.ok{background:#166534;color:#fff;border-color:#166534}
+  @media(max-width:720px){
+    header,main,.footer,.banner{padding-left:22px;padding-right:22px}
+    .meta{grid-template-columns:1fr 1fr}
+    .checklist{grid-template-columns:1fr}
+    h1{font-size:29px}
+  }
+  @media print{
+    body{background:white}
+    .page{box-shadow:none;margin:0;max-width:none;border-radius:0}
+    header{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+    .task,.chapter{break-inside:avoid}
+    a{color:inherit;text-decoration:none}
+    .copy-btn{display:none}
+  }
+</style>
+</head>
+
+<body>
+<div class="page">
+
+<!-- ═══════ HEADER ═══════ -->
+<header>
+  <div class="course">College of Electrical Engineering and Computer Science</div>
+  <h1>Database Systems<br>Homework 3</h1>
+  <div class="subtitle">Hands-on SQL Practice: Functions, Operators, Joins, Subqueries, Views &amp; Constraints</div>
+  <div class="meta">
+    <div><small>Code</small><strong>IC3011301</strong></div>
+    <div><small>Semester</small><strong>FALL 2026</strong></div>
+    <div><small>Estimated Time</small><strong>3 Hours</strong></div>
+    <div><small>Instructor</small><strong>Jyoti Prakash Sahoo</strong></div>
+  </div>
+</header>
+
+<!-- ═══════ BANNER ═══════ -->
+<div class="banner">
+  <span>📌 <strong>Submission Deadline:</strong> [Insert deadline — see course LMS]</span>
+  <span class="dot">•</span>
+  <span>📄 Submit as: <strong>DB_HW3_&lt;StudentID&gt;_&lt;YourName&gt;.docx</strong></span>
+  <span class="dot">•</span>
+  <span>⬇️ <a href="DB_HW3_Submission_Template.docx">Download submission template (.docx)</a></span>
+  <span class="dot">•</span>
+  <span>🛠️ <a href="https://onecompiler.com/mysql" target="_blank">Open OneCompiler MySQL</a></span>
+</div>
+
+<main>
+
+<!-- ═══════ OVERVIEW ═══════ -->
+<div class="chapter">
+  <h2 style="margin-top:0">Homework Overview</h2>
+  <p><strong>Database Systems · Code: IC3011301 · FALL 2026</strong></p>
+  <p>This homework covers SQL hands-on practice across five units from your lab manual: SQL Functions (Unit 3), Operators (Unit 4), Joins (Unit 5), GROUP BY / ORDER BY / Indexing (Unit 6), and Subqueries / Views / Constraints (Units 7–8). Every question is run on <strong>OneCompiler MySQL</strong> — you copy the SQL, run it, take a screenshot, and paste it into the submission template.</p>
+  <p class="small"><strong>At a glance:</strong> 25 questions · 100 points total · ~3 hours · one Word document submitted with screenshots.</p>
+  <div class="objective">
+    <strong>Instructor</strong><br>
+    Jyoti Prakash Sahoo<br>
+    College of Electrical Engineering and Computer Science<br>
+    National Taiwan University of Science and Technology (Taiwan Tech), Taipei, Taiwan
+  </div>
+  <div class="credit"><strong>How to earn full marks:</strong> Run the Setup block first, then run each question in order and take a clear screenshot. Every screenshot must show (1) your OneCompiler username, (2) the SQL query, and (3) the result table. No screenshot = 0 marks for that question.</div>
+</div>
+
+<!-- ═══════ PLATFORM & DATA SETUP ═══════ -->
+<div class="chapter deliver" id="setup">
+  <h2 style="margin-top:0">🛠️ Platform Setup — Run This First (Not Graded)</h2>
+  <p>All 25 questions use the same five MySQL tables. <strong>Run the entire block below once</strong> before answering any question. Take a screenshot of the verification output and paste it on page 1 of the submission template.</p>
+
+  <div class="warning"><strong>⚠️ Required first step:</strong> Go to <a href="https://onecompiler.com/mysql" target="_blank">onecompiler.com/mysql</a>, sign in with your <strong>Student ID as your username</strong>, paste the entire Setup block below, and click Run. Verify row counts match: DEPARTMENT 5, EMPLOYEE 12, SAILOR 10, BOAT 5, RESERVES 13.</div>
+
+  <h3>Database Schema</h3>
+  <table>
+    <tr><th style="width:20%">Table</th><th>Key Columns</th><th>Description</th></tr>
+    <tr><td><strong>DEPARTMENT</strong></td><td>dept_no (PK)</td><td>University departments at Taiwan Tech</td></tr>
+    <tr><td><strong>EMPLOYEE</strong></td><td>emp_no (PK), dept_no (FK)</td><td>Academic and administrative staff</td></tr>
+    <tr><td><strong>SAILOR</strong></td><td>sid (PK)</td><td>Sailors — for join &amp; subquery practice</td></tr>
+    <tr><td><strong>BOAT</strong></td><td>bid (PK)</td><td>Boats — for join &amp; subquery practice</td></tr>
+    <tr><td><strong>RESERVES</strong></td><td>sid (FK), bid (FK)</td><td>Boat reservation records</td></tr>
+  </table>
+
+  <pre><button class="copy-btn" onclick="cpBtn(this)">Copy</button><code><span class="cmt">-- =====================================================
+-- DB HW3 Fall 2026 | Taiwan Tech University Context
+-- Full Schema & Data Setup — Run ONCE before Q1–Q25
+-- =====================================================</span>
+
+<span class="cmt">-- Clean slate</span>
+<span class="kw">DROP TABLE IF EXISTS</span> RESERVES;
+<span class="kw">DROP TABLE IF EXISTS</span> BOAT;
+<span class="kw">DROP TABLE IF EXISTS</span> SAILOR;
+<span class="kw">DROP TABLE IF EXISTS</span> EMPLOYEE;
+<span class="kw">DROP TABLE IF EXISTS</span> DEPARTMENT;
+
+<span class="cmt">-- DEPARTMENT</span>
+<span class="kw">CREATE TABLE</span> DEPARTMENT (
+    dept_no   <span class="fn">VARCHAR</span>(<span class="num">10</span>) <span class="kw">NOT NULL</span>,
+    dept_name <span class="fn">VARCHAR</span>(<span class="num">60</span>) <span class="kw">NOT NULL</span>,
+    location  <span class="fn">VARCHAR</span>(<span class="num">40</span>),
+    <span class="kw">PRIMARY KEY</span> (dept_no)
+);
+<span class="kw">INSERT INTO</span> DEPARTMENT <span class="kw">VALUES</span>
+  (<span class="str">'D10'</span>, <span class="str">'Computer Science'</span>,         <span class="str">'Taipei'</span>),
+  (<span class="str">'D20'</span>, <span class="str">'Electrical Engineering'</span>,    <span class="str">'Taichung'</span>),
+  (<span class="str">'D30'</span>, <span class="str">'Business Administration'</span>,   <span class="str">'Kaohsiung'</span>),
+  (<span class="str">'D40'</span>, <span class="str">'Mechanical Engineering'</span>,    <span class="str">'Hsinchu'</span>),
+  (<span class="str">'D50'</span>, <span class="str">'Information Management'</span>,    <span class="str">'Tainan'</span>);
+
+<span class="cmt">-- EMPLOYEE</span>
+<span class="kw">CREATE TABLE</span> EMPLOYEE (
+    emp_no      <span class="fn">INT</span>           <span class="kw">NOT NULL</span>,
+    e_name      <span class="fn">VARCHAR</span>(<span class="num">40</span>)  <span class="kw">NOT NULL</span>,
+    e_address   <span class="fn">VARCHAR</span>(<span class="num">60</span>)  <span class="kw">DEFAULT</span> <span class="str">'Taipei'</span>,
+    e_ph_no     <span class="fn">VARCHAR</span>(<span class="num">20</span>),
+    dept_no     <span class="fn">VARCHAR</span>(<span class="num">10</span>),
+    job_id      <span class="fn">VARCHAR</span>(<span class="num">20</span>),
+    designation <span class="fn">VARCHAR</span>(<span class="num">20</span>),
+    salary      <span class="fn">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>),
+    hire_date   <span class="fn">DATE</span>,
+    <span class="kw">PRIMARY KEY</span> (emp_no),
+    <span class="kw">FOREIGN KEY</span> (dept_no) <span class="kw">REFERENCES</span> DEPARTMENT(dept_no)
+);
+<span class="kw">INSERT INTO</span> EMPLOYEE <span class="kw">VALUES</span>
+  (<span class="num">101</span>,<span class="str">'Wei-Chen Lin'</span>,   <span class="str">'Taipei'</span>,    <span class="str">'0912-111-001'</span>,<span class="str">'D10'</span>,<span class="str">'IT PROF'</span>,  <span class="str">'MANAGER'</span>, <span class="num">85000</span>,<span class="str">'1978-03-15'</span>),
+  (<span class="num">102</span>,<span class="str">'Mei-Ling Chang'</span>, <span class="str">'Taichung'</span>,  <span class="str">'0923-222-002'</span>,<span class="str">'D20'</span>,<span class="str">'ENGINEER'</span>,<span class="str">'ANALYST'</span>, <span class="num">72000</span>,<span class="str">'1982-07-20'</span>),
+  (<span class="num">103</span>,<span class="str">'Chih-Wei Wang'</span>,  <span class="str">'Taipei'</span>,    <span class="str">'0934-333-003'</span>,<span class="str">'D10'</span>,<span class="str">'IT PROF'</span>,  <span class="str">'CLERK'</span>,   <span class="num">45000</span>,<span class="str">'1990-11-05'</span>),
+  (<span class="num">104</span>,<span class="str">'Hsiu-Ying Chen'</span>, <span class="str">'Hsinchu'</span>,   <span class="str">'0945-444-004'</span>,<span class="str">'D40'</span>,<span class="str">'MECH'</span>,     <span class="str">'ANALYST'</span>, <span class="num">68000</span>,<span class="str">'1985-05-10'</span>),
+  (<span class="num">105</span>,<span class="str">'Jun-Kai Huang'</span>,  <span class="str">'Kaohsiung'</span>,<span class="str">'0956-555-005'</span>,<span class="str">'D30'</span>,<span class="str">'ADMIN'</span>,    <span class="str">'CLERK'</span>,   <span class="num">38000</span>,<span class="str">'1995-08-22'</span>),
+  (<span class="num">106</span>,<span class="str">'Shu-Hua Liu'</span>,    <span class="str">'Tainan'</span>,    <span class="str">'0967-666-006'</span>,<span class="str">'D50'</span>,<span class="str">'IT PROF'</span>,  <span class="str">'MANAGER'</span>, <span class="num">92000</span>,<span class="str">'1975-01-30'</span>),
+  (<span class="num">107</span>,<span class="str">'Wen-Hsiang Wu'</span>,  <span class="str">'Taipei'</span>,    <span class="str">'0978-777-007'</span>,<span class="str">'D10'</span>,<span class="str">'ENGINEER'</span>,<span class="str">'ANALYST'</span>, <span class="num">77000</span>,<span class="str">'1988-04-14'</span>),
+  (<span class="num">108</span>,<span class="str">'Chia-Ling Tsai'</span>, <span class="str">'Taichung'</span>,  <span class="str">'0989-888-008'</span>,<span class="str">'D20'</span>,<span class="str">'ADMIN'</span>,    <span class="str">'CLERK'</span>,   <span class="num">35000</span>,<span class="str">'2000-09-01'</span>),
+  (<span class="num">109</span>,<span class="str">'Ming-Tsung Ho'</span>,  <span class="str">'Hsinchu'</span>,   <span class="str">'0990-999-009'</span>,<span class="str">'D40'</span>,<span class="str">'MECH'</span>,     <span class="str">'MANAGER'</span>, <span class="num">81000</span>,<span class="str">'1980-06-25'</span>),
+  (<span class="num">110</span>,<span class="str">'Ya-Wen Hsu'</span>,     <span class="str">'Tainan'</span>,    <span class="str">'0901-100-010'</span>,<span class="str">'D50'</span>,<span class="str">'IT PROF'</span>,  <span class="str">'ANALYST'</span>, <span class="num">63000</span>,<span class="str">'1992-12-18'</span>),
+  (<span class="num">111</span>,<span class="str">'Po-Cheng Kuo'</span>,   <span class="str">'Taipei'</span>,    <span class="str">'0912-110-011'</span>,<span class="str">'D10'</span>,<span class="str">'ADMIN'</span>,    <span class="str">'CLERK'</span>,   <span class="num">41000</span>,<span class="str">'1998-03-07'</span>),
+  (<span class="num">112</span>,<span class="str">'Hsiang-Yu Pan'</span>,  <span class="str">'Kaohsiung'</span>,<span class="str">'0923-120-012'</span>,<span class="str">'D30'</span>,<span class="str">'ENGINEER'</span>,<span class="str">'ANALYST'</span>, <span class="num">74000</span>,<span class="str">'1983-10-11'</span>);
+
+<span class="cmt">-- SAILOR</span>
+<span class="kw">CREATE TABLE</span> SAILOR (
+    sid    <span class="fn">INT</span>          <span class="kw">NOT NULL</span>,
+    sname  <span class="fn">VARCHAR</span>(<span class="num">30</span>) <span class="kw">NOT NULL</span>,
+    rating <span class="fn">INT</span>,
+    age    <span class="fn">DECIMAL</span>(<span class="num">4</span>,<span class="num">1</span>),
+    <span class="kw">PRIMARY KEY</span> (sid)
+);
+<span class="kw">INSERT INTO</span> SAILOR <span class="kw">VALUES</span>
+  (<span class="num">22</span>,<span class="str">'Dustin'</span>, <span class="num">7</span>, <span class="num">45.0</span>),(<span class="num">29</span>,<span class="str">'Bob'</span>,    <span class="num">1</span>, <span class="num">33.0</span>),
+  (<span class="num">31</span>,<span class="str">'Lubber'</span>, <span class="num">8</span>, <span class="num">55.5</span>),(<span class="num">32</span>,<span class="str">'Andy'</span>,   <span class="num">8</span>, <span class="num">25.5</span>),
+  (<span class="num">58</span>,<span class="str">'Rusty'</span>,  <span class="num">10</span>,<span class="num">35.0</span>),(<span class="num">64</span>,<span class="str">'Horatio'</span>,<span class="num">7</span>, <span class="num">35.0</span>),
+  (<span class="num">71</span>,<span class="str">'Zorba'</span>,  <span class="num">10</span>,<span class="num">16.0</span>),(<span class="num">74</span>,<span class="str">'Horatio'</span>,<span class="num">9</span>, <span class="num">35.0</span>),
+  (<span class="num">85</span>,<span class="str">'Art'</span>,    <span class="num">3</span>, <span class="num">25.5</span>),(<span class="num">95</span>,<span class="str">'Bob'</span>,    <span class="num">3</span>, <span class="num">63.5</span>);
+
+<span class="cmt">-- BOAT</span>
+<span class="kw">CREATE TABLE</span> BOAT (
+    bid   <span class="fn">INT</span>          <span class="kw">NOT NULL</span>,
+    bname <span class="fn">VARCHAR</span>(<span class="num">30</span>),
+    color <span class="fn">VARCHAR</span>(<span class="num">15</span>),
+    <span class="kw">PRIMARY KEY</span> (bid)
+);
+<span class="kw">INSERT INTO</span> BOAT <span class="kw">VALUES</span>
+  (<span class="num">101</span>,<span class="str">'Interlake'</span>,<span class="str">'blue'</span>),(<span class="num">102</span>,<span class="str">'Interlake'</span>,<span class="str">'red'</span>),
+  (<span class="num">103</span>,<span class="str">'Clipper'</span>,  <span class="str">'green'</span>),(<span class="num">104</span>,<span class="str">'Marine'</span>,   <span class="str">'red'</span>),
+  (<span class="num">105</span>,<span class="str">'Sunfish'</span>,  <span class="str">'blue'</span>);
+
+<span class="cmt">-- RESERVES</span>
+<span class="kw">CREATE TABLE</span> RESERVES (
+    sid  <span class="fn">INT</span>  <span class="kw">NOT NULL</span>,
+    bid  <span class="fn">INT</span>  <span class="kw">NOT NULL</span>,
+    rday <span class="fn">DATE</span> <span class="kw">NOT NULL</span>,
+    <span class="kw">FOREIGN KEY</span> (sid) <span class="kw">REFERENCES</span> SAILOR(sid),
+    <span class="kw">FOREIGN KEY</span> (bid) <span class="kw">REFERENCES</span> BOAT(bid)
+);
+<span class="kw">INSERT INTO</span> RESERVES <span class="kw">VALUES</span>
+  (<span class="num">22</span>,<span class="num">101</span>,<span class="str">'1998-10-10'</span>),(<span class="num">22</span>,<span class="num">102</span>,<span class="str">'1998-10-10'</span>),(<span class="num">22</span>,<span class="num">103</span>,<span class="str">'1998-10-08'</span>),
+  (<span class="num">22</span>,<span class="num">104</span>,<span class="str">'1998-10-07'</span>),(<span class="num">31</span>,<span class="num">102</span>,<span class="str">'1998-11-10'</span>),(<span class="num">31</span>,<span class="num">103</span>,<span class="str">'1998-11-06'</span>),
+  (<span class="num">31</span>,<span class="num">104</span>,<span class="str">'1998-11-12'</span>),(<span class="num">64</span>,<span class="num">101</span>,<span class="str">'1998-09-05'</span>),(<span class="num">64</span>,<span class="num">102</span>,<span class="str">'1998-09-08'</span>),
+  (<span class="num">74</span>,<span class="num">103</span>,<span class="str">'1998-09-08'</span>),(<span class="num">29</span>,<span class="num">101</span>,<span class="str">'1998-10-10'</span>),(<span class="num">29</span>,<span class="num">102</span>,<span class="str">'1998-10-10'</span>),
+  (<span class="num">58</span>,<span class="num">103</span>,<span class="str">'1998-11-12'</span>);
+
+<span class="cmt">-- Verify row counts</span>
+<span class="kw">SELECT</span> <span class="str">'DEPARTMENT'</span> <span class="kw">AS</span> tbl,<span class="fn">COUNT</span>(*) <span class="kw">AS</span> rows <span class="kw">FROM</span> DEPARTMENT
+<span class="kw">UNION ALL SELECT</span> <span class="str">'EMPLOYEE'</span>,  <span class="fn">COUNT</span>(*) <span class="kw">FROM</span> EMPLOYEE
+<span class="kw">UNION ALL SELECT</span> <span class="str">'SAILOR'</span>,    <span class="fn">COUNT</span>(*) <span class="kw">FROM</span> SAILOR
+<span class="kw">UNION ALL SELECT</span> <span class="str">'BOAT'</span>,      <span class="fn">COUNT</span>(*) <span class="kw">FROM</span> BOAT
+<span class="kw">UNION ALL SELECT</span> <span class="str">'RESERVES'</span>, <span class="fn">COUNT</span>(*) <span class="kw">FROM</span> RESERVES;</code></pre>
+  <div class="output-box">
+    <div class="out-label">✅ EXPECTED VERIFICATION OUTPUT</div>
+    tbl&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | rows<br>
+    DEPARTMENT&nbsp; | 5<br>
+    EMPLOYEE&nbsp;&nbsp;&nbsp; | 12<br>
+    SAILOR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 10<br>
+    BOAT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 5<br>
+    RESERVES&nbsp;&nbsp;&nbsp; | 13
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     UNIT 3 — FUNCTIONS  (25 pts)
+════════════════════════════════════════════ -->
+<h2>Unit 3 · SQL Functions <span class="tag" style="float:right">📖 Number · Aggregate · String · Date</span></h2>
+
+<div class="chapter">
+  <span class="time">~40 minutes</span>
+  <span class="points">25 points</span>
+  <h3>Unit Objective</h3>
+  <p>Use MySQL's built-in number, aggregate, string, conversion, and date functions on the EMPLOYEE and SAILOR tables.</p>
+</div>
+
+<div class="task">
+  <div class="task-head"><b>Q1. Number Functions on Employee Salary</b><span class="points">5 pts</span></div>
+  <div class="task-body">
+    <p>Display for each employee: <code>emp_no</code>, <code>e_name</code>, <code>salary</code>, salary rounded to the nearest thousand (ROUND), salary truncated to the nearest thousand (TRUNCATE), and the absolute difference between their salary and the overall average salary (ABS + subquery).</p>
+    <pre><button class="copy-btn" onclick="cpBtn(this)">Copy</button><code><span class="cmt">-- Q1: Number functions on employee salary</span>
+<span class="kw">SELECT</span>
+    emp_no,
+    e_name,
+    salary,
+    <span class="fn">ROUND</span>(salary, -<span class="num">3</span>)                                     <span class="kw">AS</span> rounded_1k,
+    <span class="fn">TRUNCATE</span>(salary, -<span class="num">3</span>)                                  <span class="kw">AS</span> truncated_1k,
+    <span class="fn">ABS</span>(salary - (<span class="kw">SELECT</span> <span class="fn">AVG</span>(salary) <span class="kw">FROM</span> EMPLOYEE))     <span class="kw">AS</span> diff_from_avg
+<span class="kw">FROM</span> EMPLOYEE
+<span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>;</code></pre>
+    <div class="output-box">
+      <div class="out-label">✅ EXPECTED OUTPUT (sample rows)</div>
+      emp_no | e_name&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | salary&nbsp;&nbsp;&nbsp; | rounded_1k | truncated_1k | diff_from_avg<br>
+      106&nbsp;&nbsp;&nbsp; | Shu-Hua Liu&nbsp;&nbsp;&nbsp; | 92000.00 | 92000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 92000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 25729.17<br>
+      101&nbsp;&nbsp;&nbsp; | Wei-Chen Lin&nbsp;&nbsp; | 85000.00 | 85000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 85000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 18729.17<br>
+      <span class="cmt">... (12 rows total)</span>
+    </div>
+    <div class="credit"><strong>Full credit:</strong> ROUND, TRUNCATE, ABS, and subquery AVG all present and correct for all 12 rows.</div>
+    <div class="submit"><strong>Submit:</strong> Screenshot showing username, SQL, and full result table.</div>
+  </div>
+</div>
+
+<div class="task">
+  <div class="task-head"><b>Q2. Aggregate Functions by Department</b><span class="points">5 pts</span></div>
+  <div class="task-body">
+    <p>For each department that has <strong>more than one employee</strong>, display: <code>dept_no</code>, employee count (COUNT), total salary (SUM), average salary rounded to 2 dp (AVG + ROUND), highest salary (MAX), and lowest salary (MIN). Order by total salary descending.</p>
+    <pre><button class="copy-btn" onclick="cpBtn(this)">Copy</button><code><span class="cmt">-- Q2: Aggregate functions grouped by department</span>
+<span class="kw">SELECT</span>
+    dept_no,
+    <span class="fn">COUNT</span>(emp_no)         <span class="kw">AS</span> emp_count,
+    <span class="fn">SUM</span>(salary)           <span class="kw">AS</span> total_salary,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(salary),<span class="num">2</span>) <span class="kw">AS</span> avg_salary,
+    <span class="fn">MAX</span>(salary)           <span class="kw">AS</span> max_salary,
+    <span class="fn">MIN</span>(salary)           <span class="kw">AS</span> min_salary
+<span class="kw">FROM</span> EMPLOYEE
+<span class="kw">GROUP BY</span> dept_no
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(emp_no) &gt; <span class="num">1</span>
+<span class="kw">ORDER BY</span> total_salary <span class="kw">DESC</span>;</code></pre>
+    <div class="output-box">
+      <div class="out-label">✅ EXPECTED OUTPUT</div>
+      dept_no | emp_count | total_salary | avg_salary | max_salary | min_salary<br>
+      D10&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 4&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 248000.00&nbsp;&nbsp;&nbsp; | 62000.00&nbsp;&nbsp;&nbsp; | 85000.00&nbsp;&nbsp;&nbsp; | 41000.00<br>
+      D50&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 155000.00&nbsp;&nbsp;&nbsp; | 77500.00&nbsp;&nbsp;&nbsp; | 92000.00&nbsp;&nbsp;&nbsp; | 63000.00<br>
+      D40&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 149000.00&nbsp;&nbsp;&nbsp; | 74500.00&nbsp;&nbsp;&nbsp; | 81000.00&nbsp;&nbsp;&nbsp; | 68000.00<br>
+      D20&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 107000.00&nbsp;&nbsp;&nbsp; | 53500.00&nbsp;&nbsp;&nbsp; | 72000.00&nbsp;&nbsp;&nbsp; | 35000.00
+    </div>
+    <div class="credit"><strong>Full credit:</strong> HAVING filters correctly to 4 rows; all aggregate values correct.</div>
+    <div class="submit"><strong>Submit:</strong> Screenshot showing username, SQL, and result table.</div>
+  </div>
+</div>
+
+<div class="task">
+  <div class="task-head"><b>Q3. String Functions on Employee Names</b><span class="points">5 pts</span></div>
+  <div class="task-body">
+    <p>Display <code>emp_no</code>, <code>e_name</code>, name in UPPER case, name in LOWER case, the character length of the name (LENGTH), the first 5 characters using SUBSTRING, and a concatenated label in the format <code>EmpID:101-Wei-Chen Lin</code> using CONCAT. Order by <code>e_name</code>.</p>
+    <pre><button class="copy-btn" onclick="cpBtn(this)">Copy</button><code><span class="cmt">-- Q3: String functions on employee names</span>
+<span class="kw">SELECT</span>
+    emp_no,
+    e_name,
+    <span class="fn">UPPER</span>(e_name)                               <span class="kw">AS</span> name_upper,
+    <span class="fn">LOWER</span>(e_name)                               <span class="kw">AS</span> name_lower,
+    <span class="fn">LENGTH</span>(e_name)                              <span class="kw">AS</span> name_length,
+    <span class="fn">SUBSTRING</span>(e_name, <span class="num">1</span>, <span class="num">5</span>)                    <span class="kw">AS</span> first_5,
+    <span class="fn">CONCAT</span>(<span class="str">'EmpID:'</span>, emp_no, <span class="str">'-'</span>, e_name)      <span class="kw">AS</span> emp_label
+<span class="kw">FROM</span> EMPLOYEE
+<span class="kw">ORDER BY</span> e_name;</code></pre>
+    <div class="output-box">
+      <div class="out-label">✅ EXPECTED OUTPUT (sample)</div>
+      emp_no | e_name&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | name_upper&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | name_lower&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | name_length | first_5 | emp_label<br>
+      103&nbsp;&nbsp;&nbsp; | Chih-Wei Wang&nbsp;&nbsp; | CHIH-WEI WANG&nbsp;&nbsp; | chih-wei wang&nbsp;&nbsp; | 13&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Chih-&nbsp;&nbsp; | EmpID:103-Chih-Wei Wang<br>
+      <span class="cmt">... (12 rows)</span>
+    </div>
+    <div class="credit"><strong>Full credit:</strong> all 7 columns correct for all 12 rows.</div>
+    <div class="submit"><strong>Submit:</strong> Screenshot.</div>
+  </div>
+</div>
+
+<div class="task">
+  <div class="task-head"><b>Q4. Date Functions on hire_date</b><span class="points">5 pts</span></div>
+  <div class="task-body">
+    <p>For each employee, display: <code>e_name</code>, <code>hire_date</code>, years of experience (TIMESTAMPDIFF with CURDATE()), the hire month number (MONTH), the day name of hire (DAYNAME), date formatted as <code>DD-Mon-YYYY</code> (DATE_FORMAT), and the date 6 months after hire (DATE_ADD). Order by <code>hire_date</code>.</p>
+    <pre><button class="copy-btn" onclick="cpBtn(this)">Copy</button><code><span class="cmt">-- Q4: Date functions on hire_date</span>
+<span class="kw">SELECT</span>
+    e_name,
+    hire_date,
+    <span class="fn">TIMESTAMPDIFF</span>(<span class="kw">YEAR</span>, hire_date, <span class="fn">CURDATE</span>())    <span class="kw">AS</span> yrs_exp,
+    <span class="fn">MONTH</span>(hire_date)                               <span class="kw">AS</span> hire_month,
+    <span class="fn">DAYNAME</span>(hire_date)                             <span class="kw">AS</span> day_name,
+    <span class="fn">DATE_FORMAT</span>(hire_date, <span class="str">'%d-%b-%Y'</span>)            <span class="kw">AS</span> formatted,
+    <span class="fn">DATE_ADD</span>(hire_date, <span class="fn">INTERVAL</span> <span class="num">6</span> <span class="kw">MONTH</span>)         <span class="kw">AS</span> probation_end
+<span class="kw">FROM</span> EMPLOYEE
+<span class="kw">ORDER BY</span> hire_date;</code></pre>
+    <div class="output-box">
+      <div class="out-label">✅ EXPECTED OUTPUT (sample)</div>
+      e_name&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | hire_date&nbsp; | yrs_exp | hire_month | day_name | formatted&nbsp;&nbsp; | probation_end<br>
+      Shu-Hua Liu | 1975-01-30 | 51&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Thursday | 30-Jan-1975 | 1975-07-30<br>
+      <span class="cmt">... (12 rows; yrs_exp changes with CURDATE)</span>
+    </div>
+    <div class="credit"><strong>Full credit:</strong> all 7 columns present, ordered by hire_date correctly.</div>
+    <div class="submit"><strong>Submit:</strong> Screenshot.</div>
+  </div>
+</div>
+
+<div class="task">
+  <div class="task-head"><b>Q5. Conversion &amp; Miscellaneous String Functions</b><span class="points">5 pts</span></div>
+  <div class="task-body">
+    <p>Display: (a) salary formatted as <code>TWD 85,000</code> using CONCAT + FORMAT, (b) <code>emp_no</code> left-padded with zeros to 8 digits using LPAD, (c) the address with <code>'Taipei'</code> replaced by <code>'NTU-Campus Taipei'</code> using REPLACE, and (d) the position of the first <code>'-'</code> in <code>e_name</code> using INSTR. Order by <code>emp_no</code>.</p>
+    <pre><button class="copy-btn" onclick="cpBtn(this)">Copy</button><code><span class="cmt">-- Q5: Conversion and miscellaneous string functions</span>
+<span class="kw">SELECT</span>
+    emp_no,
+    e_name,
+    <span class="fn">CONCAT</span>(<span class="str">'TWD '</span>, <span class="fn">FORMAT</span>(salary, <span class="num">0</span>))                      <span class="kw">AS</span> salary_twd,
+    <span class="fn">LPAD</span>(<span class="fn">CAST</span>(emp_no <span class="kw">AS</span> <span class="fn">CHAR</span>), <span class="num">8</span>, <span class="str">'0'</span>)                     <span class="kw">AS</span> emp_padded,
+    <span class="fn">REPLACE</span>(e_address, <span class="str">'Taipei'</span>, <span class="str">'NTU-Campus Taipei'</span>)      <span class="kw">AS</span> updated_address,
+    <span class="fn">INSTR</span>(e_name, <span class="str">'-'</span>)                                      <span class="kw">AS</span> dash_pos
+<span class="kw">FROM</span> EMPLOYEE
+<span class="kw">ORDER BY</span> emp_no;</code></pre>
+    <div class="output-box">
+      <div class="out-label">✅ EXPECTED OUTPUT (sample)</div>
+      emp_no | e_name&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | salary_twd&nbsp;&nbsp; | emp_padded | updated_address&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | dash_pos<br>
+      101&nbsp;&nbsp;&nbsp; | Wei-Chen Lin&nbsp;&nbsp; | TWD 85,000 | 00000101&nbsp;&nbsp; | NTU-Campus Taipei&nbsp;&nbsp;&nbsp;&nbsp; | 4<br>
+      102&nbsp;&nbsp;&nbsp; | Mei-Ling Chang | TWD 72,000 | 00000102&nbsp;&nbsp; | Taichung&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 4<br>
+      <span class="cmt">... (12 rows)</span>
+    </div>
+    <div class="credit"><strong>Full credit:</strong> all 6 columns correct; REPLACE applied only where address = 'Taipei'.</div>
+    <div class="submit"><strong>Submit:</strong> Screenshot.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     UNIT 4 — OPERATORS  (20 pts)
+════════════════════════════════════════════ -->
+<h2>Unit 4 · SQL Operators <span class="tag" style="float:right">📖 Arithmetic · Logical · Comparison · Special · Set</span></h2>
+
+<div class="chapter ch2">
+  <span class="time">~35 minutes</span>
+  <span class="points">20 points</span>
+  <h3>Unit Objective</h3>
+  <p>Apply arithmetic, logical, comparison, special (BETWEEN / IN / LIKE / IS NULL / EXISTS / ANY / ALL), and set operators (UNION / UNION ALL / simulated INTERSECT and MINUS) on the Taiwan Tech employee data.</p>
+</div>
+
+<div class="task">
+  <div class="task-head"><b>Q6. Arithmetic Operators — Daily &amp; Net Salary</b><span class="points">4 pts</span></div>
+  <div class="task-body">
+    <p>For employees earning more than 60 000, calculate: daily salary (÷ 365), monthly salary (÷ 12), tax amount (20 % of salary), and net salary after tax (80 % of salary). ROUND all results to 2 decimal places. Order by salary descending.</p>
+    <pre><button class="copy-btn" onclick="cpBtn(this)">Copy</button><code><span class="cmt">-- Q6: Arithmetic operators – salary calculations</span>
+<span class="kw">SELECT</span>
+    emp_no, e_name, salary,
+    <span class="fn">ROUND</span>(salary / <span class="num">365</span>, <span class="num">2</span>)   <span class="kw">AS</span> daily_salary,
+    <span class="fn">ROUND</span>(salary / <span class="num">12</span>,  <span class="num">2</span>)   <span class="kw">AS</span> monthly_salary,
+    <span class="fn">ROUND</span>(salary * <span class="num">0.20</span>, <span class="num">2</span>)  <span class="kw">AS</span> tax_20pct,
+    <span class="fn">ROUND</span>(salary * <span class="num">0.80</span>, <span class="num">2</span>)  <span class="kw">AS</span> net_salary
+<span class="kw">FROM</span> EMPLOYEE
+<span class="kw">WHERE</span> salary &gt; <span class="num">60000</span>
+<span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>;</code></pre>
+    <div class="output-box">
+      <div class="out-label">✅ EXPECTED OUTPUT (sample)</div>
+      emp_no | e_name&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | salary&nbsp;&nbsp;&nbsp; | daily_salary | monthly_salary | tax_20pct | net_salary<br>
+      106&nbsp;&nbsp;&nbsp; | Shu-Hua Liu&nbsp;&nbsp;&nbsp; | 92000.00 | 252.05&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 7666.67&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 18400.00&nbsp; | 73600.00<br>
+      101&nbsp;&nbsp;&nbsp; | Wei-Chen Lin&nbsp;&nbsp; | 85000.00 | 232.88&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 7083.33&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | 17000.00&nbsp; | 68000.00<br>
+      <span class="cmt">... (8 rows)</span>
+    </div>
+    <div class="credit"><strong>Full credit:</strong> WHERE filters correctly; all 4 arithmetic columns correct to 2 dp.</div>
+    <div class="submit"><strong>Submit:</strong> Screenshot.</div>
+  </div>
+</div>
+
+<div class="task">
+  <div class="task-head"><b>Q7. Logical Operators — AND, OR, NOT</b><span class="points">4 pts</span></div>
+  <div class="task-body">
+    <p>Show employees who match either of these conditions: (a) dept_no = 'D10' AND designation = 'MANAGER', OR (b) salary BETWEEN 60000 AND 80000 AND NOT dept_no = 'D30'. Order by dept_no, salary DESC.</p>
+    <pre><button class="copy-btn" onclick="cpBtn(this)">Copy</button><code><span class="cmt">-- Q7: Logical operators – AND, OR, NOT</span>
+<span class="kw">SELECT</span> emp_no, e_name, dept_no, designation, salary
+<span class="kw">FROM</span> EMPLOYEE
+<span class="kw">WHERE</span>
+    (dept_no = <span class="str">'D10'</span> <span class="kw">AND</span> designation = <span class="str">'MANAGER'</span>)
+    <span class="kw">OR</span>
+    (salary <span class="kw">BETWEEN</span> <span class="num">60000</span> <span class="kw">AND</span> <span class="num">80000</span> <span class="kw">AND NOT</span> dept_no = <span class="str">'D30'</span>)
+<span class="kw">ORDER BY</span> dept_no, salary <span class="kw">DESC</span>;</code></pre>
+    <div class="output-box">
+      <div class="out-label">✅ EXPECTED OUTPUT</div>
+      101 Wei-Chen Lin D10 MANAGER 85000 | 107 Wen-Hsiang Wu D10 ANALYST 77000<br>
+      102 Mei-Ling Chang D20 ANALYST 72000 | 104 Hsiu-Ying Chen D40 ANALYST 68000<br>
+      110 Ya-Wen Hsu D50 ANALYST 63000
+    </div>
+    <div class="credit"><strong>Full credit:</strong> both compound conditions applied correctly; correct rows returned.</div>
+    <div class="submit"><strong>Submit:</strong> Screenshot.</div>
+  </div>
+</div>
+
+<div class="task">
+  <div class="task-head"><b>Q8. Special Operators — BETWEEN, IN, LIKE, IS NULL</b><span class="points">4 pts</span></div>
+  <div class="task-body">
+    <p>Write four separate SELECT statements — one for each special operator — using the EMPLOYEE table:</p>
+    <ol>
+      <li><strong>BETWEEN:</strong> salary BETWEEN 40000 AND 75000</li>
+      <li><strong>IN:</strong> designation IN ('CLERK', 'ANALYST')</li>
+      <li><strong>LIKE:</strong> e_name starting with 'W'</li>
+      <li><strong>IS NOT NULL:</strong> e_ph_no IS NOT NULL</li>
+    </ol>
+    <pre><button class="copy-btn" onclick="cpBtn(this)">Copy</button><code><span class="cmt">-- Q8a: BETWEEN</span>
+<span class="kw">SELECT</span> emp_no, e_name, salary, designation
+<span class="kw">FROM</span> EMPLOYEE <span class="kw">WHERE</span> salary <span class="kw">BETWEEN</span> <span class="num">40000</span> <span class="kw">AND</span> <span class="num">75000</span>;
+
+<span class="cmt">-- Q8b: IN</span>
+<span class="kw">SELECT</span> emp_no, e_name, designation
+<span class="kw">FROM</span> EMPLOYEE <span class="kw">WHERE</span> designation <span class="kw">IN</span> (<span class="str">'CLERK'</span>, <span class="str">'ANALYST'</span>);
+
+<span class="cmt">-- Q8c: LIKE – names starting with W</span>
+<span class="kw">SELECT</span> emp_no, e_name, dept_no
+<span class="kw">FROM</span> EMPLOYEE <span class="kw">WHERE</span> e_name <span class="kw">LIKE</span> <span class="str">'W%'</span>;
+
+<span class="cmt">-- Q8d: IS NOT NULL</span>
+<span class="kw">SELECT</span> emp_no, e_name, e_ph_no
+<span class="kw">FROM</span> EMPLOYEE <span class="kw">WHERE</span> e_ph_no <span class="kw">IS NOT NULL</span>;</code></pre>
+    <div class="output-box">
+      <div class="out-label">✅ EXPECTED KEY RESULTS</div>
+      Q8a BETWEEN: 7 rows (emp 102,103,104,110,111,112 + check 107 at 77k excluded)<br>
+      Q8b IN: 9 rows (all CLERKs + ANALYSTs)<br>
+      Q8c LIKE 'W%': emp 103 Chih-Wei Wang, 107 Wen-Hsiang Wu (names starting W)<br>
+      Q8d IS NOT NULL: 12 rows (all employees have phone)
+    </div>
+    <div class="credit"><strong>Full credit:</strong> all 4 queries syntactically correct and returning the right rows.</div>
+    <div class="submit"><strong>Submit:</strong> One screenshot per query (4 screenshots for Q8).</div>
+  </div>
+</div>
+
+<div class="task">
+  <div class="task-head"><b>Q9. Set Operators — UNION, UNION ALL, simulated INTERSECT &amp; MINUS</b><span class="points">4 pts</span></div>
+  <div class="task-body">
+    <p>Using DEPARTMENT and EMPLOYEE tables: (a) all distinct dept_no values from both tables (UNION), (b) all dept_no values including duplicates with a source label (UNION ALL), (c) dept_no values present in both tables (INTERSECT simulation via INNER JOIN), (d) dept_no values in DEPARTMENT but with no employees (MINUS simulation via NOT IN).</p>
+    <pre><button class="copy-btn" onclick="cpBtn(this)">Copy</button><code><span class="cmt">-- Q9a: UNION – distinct dept_no from both tables</span>
+<span class="kw">SELECT</span> dept_no <span class="kw">FROM</span> DEPARTMENT
+<span class="kw">UNION</span>
+<span class="kw">SELECT</span> dept_no <span class="kw">FROM</span> EMPLOYEE;
+
+<span class="cmt">-- Q9b: UNION ALL – all rows with source label</span>
+<span class="kw">SELECT</span> dept_no, <span class="str">'DEPT table'</span> <span class="kw">AS</span> source <span class="kw">FROM</span> DEPARTMENT
+<span class="kw">UNION ALL</span>
+<span class="kw">SELECT</span> dept_no, <span class="str">'EMP table'</span>  <span class="kw">AS</span> source <span class="kw">FROM</span> EMPLOYEE;
+
+<span class="cmt">-- Q9c: INTERSECT simulation – dept_no in BOTH tables</span>
+<span class="kw">SELECT DISTINCT</span> d.dept_no
+<span class="kw">FROM</span> DEPARTMENT d
+<span class="kw">INNER JOIN</span> EMPLOYEE e <span class="kw">ON</span> d.dept_no = e.dept_no;
+
+<span class="cmt">-- Q9d: MINUS simulation – dept in DEPARTMENT with no employees</span>
+<span class="kw">SELECT</span> dept_no <span class="kw">FROM</span> DEPARTMENT
+<span class="kw">WHERE</span> dept_no <span class="kw">NOT IN</span> (
+    <span class="kw">SELECT DISTINCT</span> dept_no <span class="kw">FROM</span> EMPLOYEE
+    <span class="kw">WHERE</span> dept_no <span class="kw">IS NOT NULL</span>
+);</code></pre>
+    <div class="output-box">
+      <div class="out-label">✅ EXPECTED KEY RESULTS</div>
+      Q9a UNION: 5 rows (D10,D20,D30,D40,D50)<br>
+      Q9b UNION ALL: 17 rows (5 from DEPT + 12 from EMP)<br>
+      Q9c INTERSECT: 5 rows (all depts have at least 1 employee)<br>
+      Q9d MINUS: 0 rows (all depts have employees)
+    </div>
+    <div class="credit"><strong>Full credit:</strong> all 4 queries correct; UNION ALL shows 17 rows with source column.</div>
+    <div class="submit"><strong>Submit:</strong> One screenshot per query (4 screenshots for Q9).</div>
+  </div>
+</div>
+
+<div class="task">
+  <div class="task-head"><b>Q10. EXISTS, ANY, ALL Operators</b><span class="points">4 pts</span></div>
+  <div class="task-body">
+    <p>(a) Use EXISTS to find employees whose department is located in 'Taipei'. (b) Use ALL to find employees earning more than ALL salaries in dept D30. (c) Use ANY to find employees earning more than ANY salary of CLERK-designated employees in D10.</p>
+    <pre><button class="copy-btn" onclick="cpBtn(this)">Copy</button><code><span class="cmt">-- Q10a: EXISTS – employees in Taipei departments</span>
+<span class="kw">SELECT</span> e.emp_no, e.e_name, e.dept_no
+<span class="kw">FROM</span> EMPLOYEE e
+<span class="kw">WHERE EXISTS</span> (
+    <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> DEPARTMENT d
+    <span class="kw">WHERE</span> d.dept_no = e.dept_no <span class="kw">AND</span> d.location = <span class="str">'Taipei'</span>
+);
+
+<span class="cmt">-- Q10b: ALL – salary greater than ALL D30 salaries</span>
+<span class="kw">SELECT</span> emp_no, e_name, salary
+<span class="kw">FROM</span> EMPLOYEE
+<span class="kw">WHERE</span> salary &gt; <span class="kw">ALL</span> (
+    <span class="kw">SELECT</span> salary <span class="kw">FROM</span> EMPLOYEE <span class="kw">WHERE</span> dept_no = <span class="str">'D30'</span>
+);
+
+<span class="cmt">-- Q10c: ANY – salary greater than ANY D10 CLERK salary</span>
+<span class="kw">SELECT</span> emp_no, e_name, salary
+<span class="kw">FROM</span> EMPLOYEE
+<span class="kw">WHERE</span> salary &gt; <span class="kw">ANY</span> (
+    <span class="kw">SELECT</span> salary <span class="kw">FROM</span> EMPLOYEE
+    <span class="kw">WHERE</span> dept_no = <span class="str">'D10'</span> <span class="kw">AND</span> designation = <span class="str">'CLERK'</span>
+)
+<span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>;</code></pre>
+    <div class="output-box">
+      <div class="out-label">✅ EXPECTED KEY RESULTS</div>
+      Q10a: 4 rows — emp 101,103,107,111 (D10, Taipei)<br>
+      Q10b: employees with salary &gt; 74000 (highest D30 salary) → 101,106,107,109<br>
+      Q10c: all employees with salary &gt; 41000 (min D10 CLERK) → 10 rows
+    </div>
+    <div class="credit"><strong>Full credit:</strong> EXISTS, ALL, ANY each used syntactically and logically correctly.</div>
+    <div class="submit"><strong>Submit:</strong> Screenshot per query (3 screenshots for Q10).</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     UNIT 5 — JOINS  (20 pts)
+════════════════════════════════════════════ -->
+<h2>Unit 5 · SQL Joins <span class="tag" style="float:right">📖 INNER · LEFT · RIGHT · SELF · 3-Table</span></h2>
+
+<div class="chapter ch3">
+  <span class="time">~35 minutes</span>
+  <span class="points">20 points</span>
+  <h3>Unit Objective</h3>
+  <p>Combine EMPLOYEE/DEPARTMENT and SAILOR/BOAT/RESERVES using various join types to answer practical questions.</p>
+</div>
+
+<div class="task">
+  <div class="task-head"><b>Q11. INNER JOIN — Employee with Department Details</b><span class="points">4 pts</span></div>
+  <div class="task-body">
+    <p>Join EMPLOYEE and DEPARTMENT. Display <code>emp_no</code>, <code>e_name</code>, <code>salary</code>, <code>dept_name</code>, <code>location</code> for employees earning above 50 000. Order by <code>dept_name</code> then <code>salary</code> descending.</p>
+    <pre><button class="copy-btn" onclick="cpBtn(this)">Copy</button><code><span class="cmt">-- Q11: INNER JOIN – employee with department details</span>
+<span class="kw">SELECT</span>
+    e.emp_no, e.e_name, e.salary,
+    d.dept_name, d.location
+<span class="kw">FROM</span> EMPLOYEE e
+<span class="kw">INNER JOIN</span> DEPARTMENT d <span class="kw">ON</span> e.dept_no = d.dept_no
+<span class="kw">WHERE</span> e.salary &gt; <span class="num">50000</span>
+<span class="kw">ORDER BY</span> d.dept_name, e.salary <span class="kw">DESC</span>;</code></pre>
+    <div class="output-box">
+      <div class="out-label">✅ EXPECTED OUTPUT (sample)</div>
+      101 Wei-Chen Lin 85000 Computer Science Taipei<br>
+      107 Wen-Hsiang Wu 77000 Computer Science Taipei<br>
+      <span class="cmt">... (8 rows of employees earning &gt; 50000)</span>
+    </div>
+    <div class="credit"><strong>Full credit:</strong> correct join condition; WHERE and ORDER BY correct.</div>
+    <div class="submit"><strong>Submit:</strong> Screenshot.</div>
+  </div>
+</div>
+
+<div class="task">
+  <div class="task-head"><b>Q12. LEFT JOIN — All Sailors and Their Reservation Count</b><span class="points">4 pts</span></div>
+  <div class="task-body">
+    <p>LEFT JOIN SAILOR with RESERVES. Show all 10 sailors (even those with no reservations), their <code>sid</code>, <code>sname</code>, <code>rating</code>, <code>age</code>, number of boats reserved (COUNT), and the list of boat IDs using GROUP_CONCAT. Order by boats reserved descending.</p>
+    <pre><button class="copy-btn" onclick="cpBtn(this)">Copy</button><code><span class="cmt">-- Q12: LEFT JOIN – all sailors with reservation count</span>
+<span class="kw">SELECT</span>
+    s.sid, s.sname, s.rating, s.age,
+    <span class="fn">COUNT</span>(r.bid)                                   <span class="kw">AS</span> boats_reserved,
+    <span class="fn">GROUP_CONCAT</span>(r.bid <span class="kw">ORDER BY</span> r.bid)             <span class="kw">AS</span> boat_ids
+<span class="kw">FROM</span> SAILOR s
+<span class="kw">LEFT JOIN</span> RESERVES r <span class="kw">ON</span> s.sid = r.sid
+<span class="kw">GROUP BY</span> s.sid, s.sname, s.rating, s.age
+<span class="kw">ORDER BY</span> boats_reserved <span class="kw">DESC</span>, s.sname;</code></pre>
+    <div class="output-box">
+      <div class="out-label">✅ EXPECTED OUTPUT</div>
+      22 Dustin 7 45.0 4 101,102,103,104<br>
+      31 Lubber 8 55.5 3 102,103,104<br>
+      29 Bob 1 33.0 2 101,102<br>
+      64 Horatio 7 35.0 2 101,102<br>
+      58 Rusty 10 35.0 1 103<br>
+      74 Horatio 9 35.0 1 103<br>
+      32 Andy / 71 Zorba / 85 Art / 95 Bob — 0 boats_reserved, NULL boat_ids
+    </div>
+    <div class="credit"><strong>Full credit:</strong> all 10 sailors shown including those with 0 reservations; GROUP_CONCAT correct.</div>
+    <div class="submit"><strong>Submit:</strong> Screenshot.</div>
+  </div>
+</div>
+
+<div class="task">
+  <div class="task-head"><b>Q13. 3-Table JOIN — Sailors Who Reserved Red Boats</b><span class="points">4 pts</span></div>
+  <div class="task-body">
+    <p>Join SAILOR, RESERVES, and BOAT to find the names of sailors who have reserved a <strong>red</strong> boat. Display <code>sname</code>, <code>age</code>, <code>bname</code>, <code>color</code>. Use DISTINCT to avoid duplicate rows. Order by <code>age</code>.</p>
+    <pre><button class="copy-btn" onclick="cpBtn(this)">Copy</button><code><span class="cmt">-- Q13: 3-table JOIN – sailors who reserved red boats</span>
+<span class="kw">SELECT DISTINCT</span>
+    s.sname, s.age, b.bname, b.color
+<span class="kw">FROM</span> SAILOR s
+<span class="kw">INNER JOIN</span> RESERVES r <span class="kw">ON</span> s.sid = r.sid
+<span class="kw">INNER JOIN</span> BOAT b    <span class="kw">ON</span> r.bid = b.bid
+<span class="kw">WHERE</span> b.color = <span class="str">'red'</span>
+<span class="kw">ORDER BY</span> s.age;</code></pre>
+    <div class="output-box">
+      <div class="out-label">✅ EXPECTED OUTPUT</div>
+      sname&nbsp;&nbsp; | age&nbsp; | bname&nbsp;&nbsp;&nbsp;&nbsp; | color<br>
+      Lubber&nbsp; | 55.5 | Interlake | red<br>
+      Dustin&nbsp; | 45.0 | Interlake | red<br>
+      Horatio | 35.0 | Interlake | red<br>
+      Bob&nbsp;&nbsp;&nbsp;&nbsp; | 33.0 | Interlake | red
+    </div>
+    <div class="credit"><strong>Full credit:</strong> 3-table join correct; DISTINCT applied; ordered by age.</div>
+    <div class="submit"><strong>Submit:</strong> Screenshot.</div>
+  </div>
+</div>
+
+<div class="task">
+  <div class="task-head"><b>Q14. SELF JOIN — Employees in the Same Department</b><span class="points">4 pts</span></div>
+  <div class="task-body">
+    <p>Using a SELF JOIN on EMPLOYEE, find pairs of employees who work in the same department. Display <code>employee_1</code>, <code>employee_2</code>, <code>dept_no</code>, <code>dept_name</code>. Use <code>e1.emp_no &lt; e2.emp_no</code> to avoid duplicate pairs and self-pairing. Include department name via a JOIN to DEPARTMENT.</p>
+    <pre><button class="copy-btn" onclick="cpBtn(this)">Copy</button><code><span class="cmt">-- Q14: SELF JOIN – pairs of employees in the same department</span>
+<span class="kw">SELECT</span>
+    e1.e_name  <span class="kw">AS</span> employee_1,
+    e2.e_name  <span class="kw">AS</span> employee_2,
+    e1.dept_no,
+    d.dept_name
+<span class="kw">FROM</span> EMPLOYEE e1
+<span class="kw">INNER JOIN</span> EMPLOYEE   e2 <span class="kw">ON</span> e1.dept_no = e2.dept_no
+                           <span class="kw">AND</span> e1.emp_no &lt; e2.emp_no
+<span class="kw">INNER JOIN</span> DEPARTMENT d  <span class="kw">ON</span> e1.dept_no = d.dept_no
+<span class="kw">ORDER BY</span> e1.dept_no, e1.e_name;</code></pre>
+    <div class="output-box">
+      <div class="out-label">✅ EXPECTED OUTPUT (sample)</div>
+      Chih-Wei Wang / Po-Cheng Kuo | D10 | Computer Science<br>
+      Chih-Wei Wang / Wei-Chen Lin | D10 | Computer Science<br>
+      Chih-Wei Wang / Wen-Hsiang Wu | D10 | Computer Science<br>
+      <span class="cmt">... (multiple pairs from D10, D20, D40, D50)</span>
+    </div>
+    <div class="credit"><strong>Full credit:</strong> SELF JOIN correct; e1.emp_no &lt; e2.emp_no eliminates duplicates and self-pairs.</div>
+    <div class="submit"><strong>Submit:</strong> Screenshot.</div>
+  </div>
+</div>
+
+<div class="task">
+  <div class="task-head"><b>Q15. RIGHT JOIN — All Boats and Who Reserved Them</b><span class="points">4 pts</span></div>
+  <div class="task-body">
+    <p>RIGHT JOIN RESERVES to BOAT to show <strong>all boats</strong>, even those never reserved. Display <code>bid</code>, <code>bname</code>, <code>color</code>, total reservation count, and reserved-by sailor names (GROUP_CONCAT). Order by reservations descending.</p>
+    <pre><button class="copy-btn" onclick="cpBtn(this)">Copy</button><code><span class="cmt">-- Q15: RIGHT JOIN – all boats + reservation info</span>
+<span class="kw">SELECT</span>
+    b.bid, b.bname, b.color,
+    <span class="fn">COUNT</span>(r.sid)                                            <span class="kw">AS</span> total_reservations,
+    <span class="fn">GROUP_CONCAT</span>(<span class="kw">DISTINCT</span> s.sname <span class="kw">ORDER BY</span> s.sname)        <span class="kw">AS</span> reserved_by
+<span class="kw">FROM</span> RESERVES r
+<span class="kw">RIGHT JOIN</span> BOAT b   <span class="kw">ON</span> r.bid  = b.bid
+<span class="kw">LEFT JOIN</span>  SAILOR s <span class="kw">ON</span> r.sid  = s.sid
+<span class="kw">GROUP BY</span> b.bid, b.bname, b.color
+<span class="kw">ORDER BY</span> total_reservations <span class="kw">DESC</span>;</code></pre>
+    <div class="output-box">
+      <div class="out-label">✅ EXPECTED OUTPUT</div>
+      bid 102 Interlake red — 4 reservations — Bob,Dustin,Horatio,Lubber<br>
+      bid 103 Clipper green — 4 reservations — Dustin,Horatio,Lubber,Rusty<br>
+      bid 101 Interlake blue — 3 reservations — Bob,Dustin,Horatio<br>
+      bid 104 Marine red — 2 reservations — Dustin,Lubber<br>
+      bid 105 Sunfish blue — 0 reservations — NULL
+    </div>
+    <div class="credit"><strong>Full credit:</strong> bid 105 Sunfish appears with 0 reservations and NULL reserved_by.</div>
+    <div class="submit"><strong>Submit:</strong> Screenshot.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     UNIT 6 — GROUP BY / ORDER BY / INDEXING  (20 pts)
+════════════════════════════════════════════ -->
+<h2>Unit 6 · GROUP BY, HAVING, ORDER BY &amp; Indexing <span class="tag" style="float:right">📖 Grouping · Sorting · Indexes</span></h2>
+
+<div class="chapter ch4">
+  <span class="time">~30 minutes</span>
+  <span class="points">20 points</span>
+  <h3>Unit Objective</h3>
+  <p>Use GROUP BY with HAVING to summarize data, ORDER BY for sorting, and CREATE INDEX with SHOW INDEX / EXPLAIN to demonstrate indexing.</p>
+</div>
+
+<div class="task">
+  <div class="task-head"><b>Q16. GROUP BY — Total Salary by Job Category</b><span class="points">4 pts</span></div>
+  <div class="task-body">
+    <p>Using EMPLOYEE, GROUP BY <code>designation</code>. Display designation, number of employees, total salary, average salary (rounded 2 dp), max salary, min salary. Order by total salary descending.</p>
+    <pre><button class="copy-btn" onclick="cpBtn(this)">Copy</button><code><span class="cmt">-- Q16: GROUP BY – total salary by designation</span>
+<span class="kw">SELECT</span>
+    designation,
+    <span class="fn">COUNT</span>(*)                 <span class="kw">AS</span> num_employees,
+    <span class="fn">SUM</span>(salary)              <span class="kw">AS</span> total_salary,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(salary), <span class="num">2</span>)   <span class="kw">AS</span> avg_salary,
+    <span class="fn">MAX</span>(salary)              <span class="kw">AS</span> max_salary,
+    <span class="fn">MIN</span>(salary)              <span class="kw">AS</span> min_salary
+<span class="kw">FROM</span> EMPLOYEE
+<span class="kw">GROUP BY</span> designation
+<span class="kw">ORDER BY</span> total_salary <span class="kw">DESC</span>;</code></pre>
+    <div class="output-box">
+      <div class="out-label">✅ EXPECTED OUTPUT</div>
+      ANALYST &nbsp;5 354000 70800.00 77000 63000<br>
+      MANAGER &nbsp;3 258000 86000.00 92000 81000<br>
+      CLERK &nbsp;&nbsp;&nbsp;4 159000 39750.00 45000 35000
+    </div>
+    <div class="credit"><strong>Full credit:</strong> 3 rows; all aggregate values correct.</div>
+    <div class="submit"><strong>Submit:</strong> Screenshot.</div>
+  </div>
+</div>
+
+<div class="task">
+  <div class="task-head"><b>Q17. HAVING — Departments with Average Salary above 60 000</b><span class="points">4 pts</span></div>
+  <div class="task-body">
+    <p>JOIN EMPLOYEE and DEPARTMENT. GROUP BY <code>dept_name</code>. Use HAVING to keep only departments where the average salary exceeds 60 000 AND the employee count is at least 2. Show dept_name, location, employee count, avg salary, total salary. Order by avg salary descending.</p>
+    <pre><button class="copy-btn" onclick="cpBtn(this)">Copy</button><code><span class="cmt">-- Q17: HAVING – departments with avg salary &gt; 60000 and ≥2 employees</span>
+<span class="kw">SELECT</span>
+    d.dept_name, d.location,
+    <span class="fn">COUNT</span>(e.emp_no)         <span class="kw">AS</span> emp_count,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(e.salary),<span class="num">2</span>) <span class="kw">AS</span> avg_salary,
+    <span class="fn">SUM</span>(e.salary)           <span class="kw">AS</span> total_salary
+<span class="kw">FROM</span> EMPLOYEE e
+<span class="kw">INNER JOIN</span> DEPARTMENT d <span class="kw">ON</span> e.dept_no = d.dept_no
+<span class="kw">GROUP BY</span> d.dept_name, d.location
+<span class="kw">HAVING</span> <span class="fn">AVG</span>(e.salary) &gt; <span class="num">60000</span> <span class="kw">AND</span> <span class="fn">COUNT</span>(e.emp_no) &gt;= <span class="num">2</span>
+<span class="kw">ORDER BY</span> avg_salary <span class="kw">DESC</span>;</code></pre>
+    <div class="output-box">
+      <div class="out-label">✅ EXPECTED OUTPUT</div>
+      Information Management Tainan 2 77500.00 155000<br>
+      Mechanical Engineering Hsinchu 2 74500.00 149000<br>
+      Computer Science Taipei 4 62000.00 248000
+    </div>
+    <div class="credit"><strong>Full credit:</strong> 3 rows; HAVING correctly excludes D20 (avg 53500) and D30 (1 employee over 60k).</div>
+    <div class="submit"><strong>Submit:</strong> Screenshot.</div>
+  </div>
+</div>
+
+<div class="task">
+  <div class="task-head"><b>Q18. ORDER BY — Multi-Column Sorting</b><span class="points">4 pts</span></div>
+  <div class="task-body">
+    <p>Write three ORDER BY queries: (a) all employees ordered by salary ascending; (b) ordered by dept_no ascending then salary descending within each department; (c) employees hired before 1990, ordered by hire_date ascending.</p>
+    <pre><button class="copy-btn" onclick="cpBtn(this)">Copy</button><code><span class="cmt">-- Q18a: ORDER BY salary ASC</span>
+<span class="kw">SELECT</span> emp_no, e_name, designation, salary
+<span class="kw">FROM</span> EMPLOYEE
+<span class="kw">ORDER BY</span> salary <span class="kw">ASC</span>;
+
+<span class="cmt">-- Q18b: ORDER BY dept_no ASC, salary DESC within dept</span>
+<span class="kw">SELECT</span> emp_no, e_name, dept_no, designation, salary
+<span class="kw">FROM</span> EMPLOYEE
+<span class="kw">ORDER BY</span> dept_no <span class="kw">ASC</span>, salary <span class="kw">DESC</span>;
+
+<span class="cmt">-- Q18c: employees hired before 1990, ordered by hire_date</span>
+<span class="kw">SELECT</span> emp_no, e_name, hire_date, salary
+<span class="kw">FROM</span> EMPLOYEE
+<span class="kw">WHERE</span> <span class="fn">YEAR</span>(hire_date) &lt; <span class="num">1990</span>
+<span class="kw">ORDER BY</span> hire_date <span class="kw">ASC</span>;</code></pre>
+    <div class="output-box">
+      <div class="out-label">✅ EXPECTED Q18c OUTPUT (pre-1990 hires)</div>
+      106 Shu-Hua Liu 1975-01-30 92000<br>
+      101 Wei-Chen Lin 1978-03-15 85000<br>
+      109 Ming-Tsung Ho 1980-06-25 81000<br>
+      102 Mei-Ling Chang 1982-07-20 72000<br>
+      112 Hsiang-Yu Pan 1983-10-11 74000<br>
+      104 Hsiu-Ying Chen 1985-05-10 68000<br>
+      107 Wen-Hsiang Wu 1988-04-14 77000
+    </div>
+    <div class="credit"><strong>Full credit:</strong> all 3 queries ordered correctly.</div>
+    <div class="submit"><strong>Submit:</strong> Screenshot per query (3 screenshots for Q18).</div>
+  </div>
+</div>
+
+<div class="task">
+  <div class="task-head"><b>Q19. Average Age of Sailors per Rating (HAVING ≥ 2 Sailors)</b><span class="points">4 pts</span></div>
+  <div class="task-body">
+    <p>Using the SAILOR table, GROUP BY <code>rating</code>. Use HAVING to keep rating levels with at least 2 sailors. Display rating, sailor count, average/min/max age. Order by rating ascending.</p>
+    <pre><button class="copy-btn" onclick="cpBtn(this)">Copy</button><code><span class="cmt">-- Q19: Average age per rating level (at least 2 sailors)</span>
+<span class="kw">SELECT</span>
+    rating,
+    <span class="fn">COUNT</span>(*)             <span class="kw">AS</span> sailor_count,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(age),<span class="num">1</span>)  <span class="kw">AS</span> avg_age,
+    <span class="fn">MIN</span>(age)             <span class="kw">AS</span> youngest,
+    <span class="fn">MAX</span>(age)             <span class="kw">AS</span> oldest
+<span class="kw">FROM</span> SAILOR
+<span class="kw">GROUP BY</span> rating
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) &gt;= <span class="num">2</span>
+<span class="kw">ORDER BY</span> rating <span class="kw">ASC</span>;</code></pre>
+    <div class="output-box">
+      <div class="out-label">✅ EXPECTED OUTPUT</div>
+      rating 3: count 2, avg 44.5, youngest 25.5, oldest 63.5<br>
+      rating 7: count 2, avg 40.0, youngest 35.0, oldest 45.0<br>
+      rating 8: count 2, avg 40.5, youngest 25.5, oldest 55.5<br>
+      rating 10: count 2, avg 25.5, youngest 16.0, oldest 35.0
+    </div>
+    <div class="credit"><strong>Full credit:</strong> 4 rows; ratings 1 and 9 (single sailor) correctly excluded by HAVING.</div>
+    <div class="submit"><strong>Submit:</strong> Screenshot.</div>
+  </div>
+</div>
+
+<div class="task">
+  <div class="task-head"><b>Q20. Indexing — CREATE INDEX, SHOW INDEX, EXPLAIN</b><span class="points">4 pts</span></div>
+  <div class="task-body">
+    <p>Create two indexes on EMPLOYEE: (a) a simple index on <code>salary</code>, (b) a composite index on <code>dept_no</code> and <code>designation</code>. Then run SHOW INDEX FROM EMPLOYEE to list all indexes, and EXPLAIN a SELECT that filters on <code>salary</code> to show the index is considered by the optimizer.</p>
+    <pre><button class="copy-btn" onclick="cpBtn(this)">Copy</button><code><span class="cmt">-- Q20: CREATE INDEX – simple and composite</span>
+<span class="kw">CREATE INDEX</span> idx_salary
+    <span class="kw">ON</span> EMPLOYEE (salary);
+
+<span class="kw">CREATE INDEX</span> idx_dept_desig
+    <span class="kw">ON</span> EMPLOYEE (dept_no, designation);
+
+<span class="cmt">-- Show all indexes on EMPLOYEE</span>
+<span class="kw">SHOW INDEX FROM</span> EMPLOYEE;
+
+<span class="cmt">-- EXPLAIN to show optimizer can use idx_salary</span>
+<span class="kw">EXPLAIN</span>
+<span class="kw">SELECT</span> emp_no, e_name, salary
+<span class="kw">FROM</span> EMPLOYEE
+<span class="kw">WHERE</span> salary &gt; <span class="num">70000</span>;</code></pre>
+    <div class="output-box">
+      <div class="out-label">✅ EXPECTED SHOW INDEX (key columns)</div>
+      Table: EMPLOYEE | Key_name: PRIMARY&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Column_name: emp_no<br>
+      Table: EMPLOYEE | Key_name: fk_dept&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Column_name: dept_no<br>
+      Table: EMPLOYEE | Key_name: idx_salary&nbsp;&nbsp;&nbsp; | Column_name: salary<br>
+      Table: EMPLOYEE | Key_name: idx_dept_desig | Column_name: dept_no<br>
+      Table: EMPLOYEE | Key_name: idx_dept_desig | Column_name: designation
+    </div>
+    <div class="credit"><strong>Full credit:</strong> both CREATE INDEX statements correct; SHOW INDEX shows all 5 index entries.</div>
+    <div class="submit"><strong>Submit:</strong> Screenshot of SHOW INDEX and screenshot of EXPLAIN output.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     UNIT 7+8 — SUBQUERIES, VIEWS & CONSTRAINTS  (15 pts)
+════════════════════════════════════════════ -->
+<h2>Units 7 &amp; 8 · Subqueries, Views &amp; Constraints <span class="tag" style="float:right">📖 Subqueries · Views · Constraints</span></h2>
+
+<div class="chapter ch5">
+  <span class="time">~30 minutes</span>
+  <span class="points">15 points</span>
+  <h3>Unit Objective</h3>
+  <p>Use subqueries in WHERE / HAVING clauses (including correlated subqueries), create and query a VIEW, and design a table with all standard MySQL constraints.</p>
+</div>
+
+<div class="task">
+  <div class="task-head"><b>Q21. Subquery in WHERE — Sailors Who Reserved Boat 101</b><span class="points">3 pts</span></div>
+  <div class="task-body">
+    <p>Using a subquery with IN (do <strong>not</strong> use a JOIN), find all details of sailors who have reserved boat number 101.</p>
+    <pre><button class="copy-btn" onclick="cpBtn(this)">Copy</button><code><span class="cmt">-- Q21: Subquery in WHERE – sailors who reserved boat 101</span>
+<span class="kw">SELECT</span> *
+<span class="kw">FROM</span> SAILOR
+<span class="kw">WHERE</span> sid <span class="kw">IN</span> (
+    <span class="kw">SELECT</span> sid
+    <span class="kw">FROM</span> RESERVES
+    <span class="kw">WHERE</span> bid = <span class="num">101</span>
+);</code></pre>
+    <div class="output-box">
+      <div class="out-label">✅ EXPECTED OUTPUT</div>
+      22 Dustin 7 45.0<br>
+      29 Bob 1 33.0<br>
+      64 Horatio 7 35.0
+    </div>
+    <div class="credit"><strong>Full credit:</strong> subquery used (not JOIN); exactly 3 rows returned.</div>
+    <div class="submit"><strong>Submit:</strong> Screenshot.</div>
+  </div>
+</div>
+
+<div class="task">
+  <div class="task-head"><b>Q22. Correlated Subquery — Employees Earning Above Their Department Average</b><span class="points">3 pts</span></div>
+  <div class="task-body">
+    <p>Using a correlated subquery, find employees whose salary exceeds the average salary of their own department. Display <code>emp_no</code>, <code>e_name</code>, <code>dept_no</code>, <code>salary</code>, and the department average salary as an additional column. Order by dept_no, salary descending.</p>
+    <pre><button class="copy-btn" onclick="cpBtn(this)">Copy</button><code><span class="cmt">-- Q22: Correlated subquery – above-average earners in their own dept</span>
+<span class="kw">SELECT</span>
+    e.emp_no, e.e_name, e.dept_no, e.salary,
+    (<span class="kw">SELECT</span> <span class="fn">ROUND</span>(<span class="fn">AVG</span>(salary),<span class="num">2</span>)
+     <span class="kw">FROM</span> EMPLOYEE e2
+     <span class="kw">WHERE</span> e2.dept_no = e.dept_no) <span class="kw">AS</span> dept_avg
+<span class="kw">FROM</span> EMPLOYEE e
+<span class="kw">WHERE</span> e.salary &gt; (
+    <span class="kw">SELECT</span> <span class="fn">AVG</span>(salary)
+    <span class="kw">FROM</span> EMPLOYEE e2
+    <span class="kw">WHERE</span> e2.dept_no = e.dept_no
+)
+<span class="kw">ORDER BY</span> e.dept_no, e.salary <span class="kw">DESC</span>;</code></pre>
+    <div class="output-box">
+      <div class="out-label">✅ EXPECTED OUTPUT</div>
+      101 Wei-Chen Lin D10 85000 62000.00<br>
+      107 Wen-Hsiang Wu D10 77000 62000.00<br>
+      102 Mei-Ling Chang D20 72000 53500.00<br>
+      104 Hsiu-Ying Chen D40 68000 74500.00 ← (68k &lt; 74.5k avg, should NOT appear)<br>
+      <span class="cmt">Correct: 109 Ming-Tsung Ho D40 81000 74500.00 (above D40 avg)</span><br>
+      106 Shu-Hua Liu D50 92000 77500.00
+    </div>
+    <div class="credit"><strong>Full credit:</strong> correlated subquery used; exactly the above-average employees per dept returned.</div>
+    <div class="submit"><strong>Submit:</strong> Screenshot.</div>
+  </div>
+</div>
+
+<div class="task">
+  <div class="task-head"><b>Q23. CREATE VIEW — High-Salary Staff</b><span class="points">3 pts</span></div>
+  <div class="task-body">
+    <p>Create a view <code>v_senior_staff</code> that joins EMPLOYEE and DEPARTMENT and shows <code>emp_no</code>, <code>e_name</code>, <code>dept_no</code>, <code>dept_name</code>, <code>designation</code>, <code>salary</code> for employees earning more than 65 000. Query the view and also display the count of records in it.</p>
+    <pre><button class="copy-btn" onclick="cpBtn(this)">Copy</button><code><span class="cmt">-- Q23: CREATE VIEW – high-salary staff</span>
+<span class="kw">DROP VIEW IF EXISTS</span> v_senior_staff;
+
+<span class="kw">CREATE VIEW</span> v_senior_staff <span class="kw">AS</span>
+<span class="kw">SELECT</span>
+    e.emp_no, e.e_name,
+    e.dept_no, d.dept_name,
+    e.designation, e.salary
+<span class="kw">FROM</span> EMPLOYEE e
+<span class="kw">INNER JOIN</span> DEPARTMENT d <span class="kw">ON</span> e.dept_no = d.dept_no
+<span class="kw">WHERE</span> e.salary &gt; <span class="num">65000</span>;
+
+<span class="cmt">-- Query the view</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> v_senior_staff <span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>;
+
+<span class="cmt">-- Count records in the view</span>
+<span class="kw">SELECT</span> <span class="fn">COUNT</span>(*) <span class="kw">AS</span> senior_count <span class="kw">FROM</span> v_senior_staff;</code></pre>
+    <div class="output-box">
+      <div class="out-label">✅ EXPECTED OUTPUT</div>
+      106 Shu-Hua Liu D50 Information Management MANAGER 92000<br>
+      101 Wei-Chen Lin D10 Computer Science MANAGER 85000<br>
+      109 Ming-Tsung Ho D40 Mechanical Engineering MANAGER 81000<br>
+      107 Wen-Hsiang Wu D10 Computer Science ANALYST 77000<br>
+      112 Hsiang-Yu Pan D30 Business Administration ANALYST 74000<br>
+      102 Mei-Ling Chang D20 Electrical Engineering ANALYST 72000<br>
+      104 Hsiu-Ying Chen D40 Mechanical Engineering ANALYST 68000<br>
+      senior_count: 7
+    </div>
+    <div class="credit"><strong>Full credit:</strong> view created correctly; 7 rows returned; count = 7.</div>
+    <div class="submit"><strong>Submit:</strong> Screenshot of the SELECT from the view + screenshot of the COUNT.</div>
+  </div>
+</div>
+
+<div class="task">
+  <div class="task-head"><b>Q24. Subquery — Youngest Sailor, Distinct Name Count &amp; Red-and-Green Sailors</b><span class="points">3 pts</span></div>
+  <div class="task-body">
+    <p>(a) Find the name and age of the youngest sailor using a subquery with MIN. (b) Count the number of distinct sailor names (COUNT DISTINCT). (c) Find sailors who have reserved both a <strong>red</strong> boat and a <strong>green</strong> boat, using nested IN subqueries.</p>
+    <pre><button class="copy-btn" onclick="cpBtn(this)">Copy</button><code><span class="cmt">-- Q24a: Youngest sailor via MIN subquery</span>
+<span class="kw">SELECT</span> sname, age
+<span class="kw">FROM</span> SAILOR
+<span class="kw">WHERE</span> age = (<span class="kw">SELECT</span> <span class="fn">MIN</span>(age) <span class="kw">FROM</span> SAILOR);
+
+<span class="cmt">-- Q24b: Count distinct sailor names</span>
+<span class="kw">SELECT</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> sname) <span class="kw">AS</span> distinct_names
+<span class="kw">FROM</span> SAILOR;
+
+<span class="cmt">-- Q24c: Sailors who reserved a red boat AND a green boat</span>
+<span class="kw">SELECT</span> s.sid, s.sname
+<span class="kw">FROM</span> SAILOR s
+<span class="kw">WHERE</span> s.sid <span class="kw">IN</span> (
+    <span class="kw">SELECT</span> r.sid <span class="kw">FROM</span> RESERVES r
+    <span class="kw">INNER JOIN</span> BOAT b <span class="kw">ON</span> r.bid = b.bid
+    <span class="kw">WHERE</span> b.color = <span class="str">'red'</span>
+)
+<span class="kw">AND</span> s.sid <span class="kw">IN</span> (
+    <span class="kw">SELECT</span> r.sid <span class="kw">FROM</span> RESERVES r
+    <span class="kw">INNER JOIN</span> BOAT b <span class="kw">ON</span> r.bid = b.bid
+    <span class="kw">WHERE</span> b.color = <span class="str">'green'</span>
+);</code></pre>
+    <div class="output-box">
+      <div class="out-label">✅ EXPECTED OUTPUT</div>
+      Q24a: Zorba, 16.0<br>
+      Q24b: distinct_names = 7<br>
+      Q24c: sid=22 Dustin, sid=31 Lubber
+    </div>
+    <div class="credit"><strong>Full credit:</strong> all 3 sub-queries syntactically correct with expected results.</div>
+    <div class="submit"><strong>Submit:</strong> Screenshot per sub-query (3 screenshots for Q24).</div>
+  </div>
+</div>
+
+<div class="task">
+  <div class="task-head"><b>Q25. Constraints — COURSE_REGISTRATION Table</b><span class="points">3 pts</span></div>
+  <div class="task-body">
+    <p>Create a new table <code>COURSE_REGISTRATION</code> demonstrating: PRIMARY KEY (composite), FOREIGN KEY to EMPLOYEE, CHECK on grade, NOT NULL on course_name, DEFAULT on enrollment_date. Insert 3 rows, SELECT all, and run DESCRIBE to show the column structure.</p>
+    <pre><button class="copy-btn" onclick="cpBtn(this)">Copy</button><code><span class="cmt">-- Q25: Constraints – COURSE_REGISTRATION</span>
+<span class="kw">DROP TABLE IF EXISTS</span> COURSE_REGISTRATION;
+
+<span class="kw">CREATE TABLE</span> COURSE_REGISTRATION (
+    emp_no          <span class="fn">INT</span>           <span class="kw">NOT NULL</span>,
+    course_code     <span class="fn">VARCHAR</span>(<span class="num">10</span>)  <span class="kw">NOT NULL</span>,
+    course_name     <span class="fn">VARCHAR</span>(<span class="num">80</span>)  <span class="kw">NOT NULL</span>,
+    grade           <span class="fn">CHAR</span>(<span class="num">1</span>),
+    score           <span class="fn">DECIMAL</span>(<span class="num">5</span>,<span class="num">2</span>),
+    enrollment_date <span class="fn">DATE</span>          <span class="kw">DEFAULT</span> (<span class="fn">CURDATE</span>()),
+    <span class="kw">PRIMARY KEY</span> (emp_no, course_code),
+    <span class="kw">CONSTRAINT</span> fk_cr_emp  <span class="kw">FOREIGN KEY</span> (emp_no) <span class="kw">REFERENCES</span> EMPLOYEE(emp_no),
+    <span class="kw">CONSTRAINT</span> chk_grade  <span class="kw">CHECK</span> (grade <span class="kw">IN</span> (<span class="str">'A'</span>,<span class="str">'B'</span>,<span class="str">'C'</span>,<span class="str">'D'</span>,<span class="str">'F'</span>))
+);
+
+<span class="kw">INSERT INTO</span> COURSE_REGISTRATION <span class="kw">VALUES</span>
+  (<span class="num">101</span>, <span class="str">'DB101'</span>,  <span class="str">'Database Systems'</span>,   <span class="str">'A'</span>, <span class="num">95.00</span>, <span class="str">'2026-09-01'</span>),
+  (<span class="num">102</span>, <span class="str">'NET201'</span>, <span class="str">'Computer Networks'</span>,   <span class="str">'B'</span>, <span class="num">82.50</span>, <span class="str">'2026-09-01'</span>),
+  (<span class="num">103</span>, <span class="str">'DB101'</span>,  <span class="str">'Database Systems'</span>,   <span class="str">'A'</span>, <span class="num">91.00</span>, <span class="str">'2026-09-01'</span>);
+
+<span class="cmt">-- View all records</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> COURSE_REGISTRATION;
+
+<span class="cmt">-- Show column structure and constraints</span>
+<span class="kw">DESCRIBE</span> COURSE_REGISTRATION;
+
+<span class="cmt">-- List constraints from information_schema</span>
+<span class="kw">SELECT</span> CONSTRAINT_NAME, CONSTRAINT_TYPE
+<span class="kw">FROM</span> information_schema.TABLE_CONSTRAINTS
+<span class="kw">WHERE</span> TABLE_NAME = <span class="str">'COURSE_REGISTRATION'</span>;</code></pre>
+    <div class="output-box">
+      <div class="out-label">✅ EXPECTED OUTPUT</div>
+      3 data rows in SELECT *<br>
+      DESCRIBE shows 6 columns with correct types, NOT NULL flags, and DEFAULT<br>
+      Constraints: PRIMARY, fk_cr_emp (FOREIGN KEY), chk_grade (CHECK)
+    </div>
+    <div class="credit"><strong>Full credit:</strong> all 5 constraint types demonstrated; 3 rows inserted and displayed; DESCRIBE shown.</div>
+    <div class="submit"><strong>Submit:</strong> Screenshot of SELECT *, DESCRIBE, and information_schema query.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SUBMISSION CHECKLIST
+════════════════════════════════════════════ -->
+<h2>Submission Checklist</h2>
+<div class="submit"><strong>Before you submit:</strong> download the <a href="DB_HW3_Submission_Template.docx">official submission template (.docx)</a>, fill in your <strong>Student Information</strong> on page 1, and save the final file as <code>DB_HW3_&lt;StudentID&gt;_&lt;YourName&gt;.docx</code>.</div>
+<div class="checklist">
+  <div>☐ Used the official Word submission template</div>
+  <div>☐ Student Information filled in on page 1</div>
+  <div>☐ OneCompiler username = Student ID (visible in all screenshots)</div>
+  <div>☐ Setup block run; row-count screenshot on page 1</div>
+  <div>☐ Q1–Q5 (Unit 3 Functions) — 5 screenshots</div>
+  <div>☐ Q6–Q10 (Unit 4 Operators) — ≥5 screenshots</div>
+  <div>☐ Q11–Q15 (Unit 5 Joins) — 5 screenshots</div>
+  <div>☐ Q16–Q20 (Unit 6 GROUP BY / ORDER BY / Index) — ≥6 screenshots</div>
+  <div>☐ Q21–Q25 (Units 7–8 Subqueries / Views / Constraints) — ≥7 screenshots</div>
+  <div>☐ Every screenshot shows query AND result table</div>
+  <div>☐ File renamed: DB_HW3_&lt;StudentID&gt;_&lt;YourName&gt;.docx</div>
+  <div>☐ Uploaded to course LMS before deadline</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     ASSESSMENT RUBRIC
+════════════════════════════════════════════ -->
+<h2>Assessment Rubric</h2>
+<table class="rubric">
+  <tr><th>Section</th><th>Questions</th><th>Points</th></tr>
+  <tr><td>Unit 3 — SQL Functions (Number, Aggregate, String, Date)</td><td>Q1–Q5</td><td>25</td></tr>
+  <tr><td>Unit 4 — SQL Operators (Arithmetic, Logical, Comparison, Special, Set)</td><td>Q6–Q10</td><td>20</td></tr>
+  <tr><td>Unit 5 — SQL Joins (INNER, LEFT, RIGHT, SELF, 3-Table)</td><td>Q11–Q15</td><td>20</td></tr>
+  <tr><td>Unit 6 — GROUP BY, HAVING, ORDER BY, Indexing</td><td>Q16–Q20</td><td>20</td></tr>
+  <tr><td>Units 7–8 — Subqueries, Views &amp; Constraints</td><td>Q21–Q25</td><td>15</td></tr>
+  <tr class="total"><td>Total</td><td>Q1–Q25</td><td>100</td></tr>
+</table>
+
+<div class="ref">
+  SQL concepts and syntax in this homework are drawn from the lab manual experiments for Units 3–8 and standard MySQL 8.x documentation. The Taiwan Tech University context uses staff names drawn from common English-transliteration forms of Taiwanese names for use in class examples. All data is fictional and created for pedagogical purposes only.
+</div>
+
+</main>
+
+<div class="footer">
+  <strong>Database Systems</strong> · Homework 3 · Fall 2026 · Questions? Contact your instructor or TA through the course LMS.<br>
+  <strong>© 2026 Jyoti Prakash Sahoo</strong> — IICT Database Systems Course · National Taiwan University of Science and Technology
+</div>
+
+</div><!-- /.page -->
+
+<script>
+function cpBtn(btn) {
+  const pre = btn.closest('pre');
+  const code = pre.querySelector('code');
+  const text = code ? (code.innerText || code.textContent) : '';
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('ok');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('ok'); }, 2200);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('ok');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('ok'); }, 2200);
+  });
+}
+</script>
+</body>
+</html>
