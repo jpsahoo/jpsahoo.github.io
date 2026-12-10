@@ -201,18 +201,30 @@ function parseToml(t) {
 
 let LIST, QS;
 const el = (tag, cls, html = "") => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
-const KEY = '<p class="small"><span class="hl hl-def">Definition / theorem</span> <span class="hl hl-ex">Example</span> <span class="hl hl-step">Key steps</span></p>';
-function shade(lines) {
-  let kind = "", open = false;
-  return lines.map(l => {
-    const t = l.replace(/<[^>]+>/g, "").trim();
-    const start = /^(Important Fact|Definition|Theorem)/.test(t) ? "def" : /^Example/.test(t) ? "ex" : /^(Solution|Proof|To construct|To encrypt|To decrypt|To analyze)/.test(t) ? "step" : "";
-    if (start) kind = start; else if (kind !== "step" && !open) kind = "";
-    open = kind !== "" && !/[.?)]$/.test(t);
-    return `<p class="mb-1${kind ? " hl-line hl-" + kind : ""}">${l}</p>`;
-  }).join("");
+const KEY = '<p class="small"><span class="hl hl-def">Definition</span> <span class="hl hl-thm">Theorem</span> <span class="hl hl-ex">Example</span></p>';
+let NOTES;
+const mark = t => t.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\{([rb]) (.+?)\}(?!\})/g, '<span class="t-$1">$2</span>');
+function render(src) {
+  let html = "", list = "", box = false;
+  const closeList = () => { if (list) html += `</${list}>`; list = ""; };
+  const closeBox = () => { closeList(); if (box) html += "</div>"; box = false; };
+  for (const line of (/^# /.test(src.trim()) ? src.trim() : "# Key ideas\n" + src.trim()).split("\n")) {
+    const [, tag, text] = line.match(/^(##|#|D|T|E|\+\+|\+|--|-) (.*)$/);
+    if (tag[0] === "+" || tag[0] === "-") {
+      const want = tag[0] === "+" ? "ol" : "ul";
+      if (list !== want) { closeList(); html += `<${want}>`; list = want; }
+      html += `<li${tag.length === 2 ? ' class="sub"' : ""}>${mark(text)}</li>`;
+      continue;
+    }
+    closeBox();
+    if (tag === "##") html += `<h6 class="part">${mark(text)}</h6>`;
+    else if (tag === "#") html += `<h5>${mark(text)}</h5>`;
+    else if (tag === "E") { html += `<div class="hl-line hl-ex mb-3"><b>Example: ${mark(text)}</b>`; box = true; }
+    else { const [name, body] = text.split("|"); html += `<div class="hl-line hl-${tag === "D" ? "def" : "thm"} mb-3"><b>${tag === "D" ? "Definition: " : ""}${name}</b><br>${mark(body)}`; box = true; if (name !== "Cryptosystem") closeBox(); }
+  }
+  closeBox();
+  return `<div class="notes">${html}</div>`;
 }
-const slides = ids => ids.map(i => { const s = DATA.slides[i - 1]; return `<div class="card card-body mb-2"><h5 class="m-0">${s.title}</h5>${shade(s.lines)}</div>`; }).join("");
 function solve(id, values) {
   S = []; let ans;
   try { ans = ops[id](values); } catch (e) { ans = "Check the input: " + e.message; }
@@ -241,21 +253,22 @@ function pills(host, names, pick) {
 }
 function topic(i) {
   const view = $("view");
-  if (!i) { view.innerHTML = slides(DATA.overview); return; }
+  if (!i) { view.innerHTML = render(NOTES[0]); return; }
   const t = DATA.topics[i - 1], sub = el("ul", "nav nav-pills gap-1 mb-3"), body = el("div", "");
   view.replaceChildren(sub, body);
   pills(sub, ["📖 Lecture notes", "🧪 Examples", "✏️ Practice + solution", "📝 2-mark questions"], k => {
     if (k === 3) body.innerHTML = QS[i - 1].qs.map(marks).join("");
-    else if (k === 0) body.innerHTML = KEY + `<div class="hl-line hl-def mb-2">${QS[i - 1].note}</div>` + slides(Array.from({ length: t.r[1] - t.r[0] + 1 }, (_, j) => t.r[0] + j));
+    else if (k === 0) body.innerHTML = KEY + render(NOTES[i]);
     else if (k === 1) body.replaceChildren(...t.ops.map(simulator));
     else body.innerHTML = t.pr.map(practice).join("");
   });
 }
 async function start() {
-  const get = async f => { const r = await fetch(f); need(r.ok, f + " not found"); return r; };
+  const get = async f => { const r = await fetch(f + "?v=3"); need(r.ok, f + " not found"); return r; };
   cfg = parseToml(await (await get("config.toml")).text());
   LIST = await (await get("operations.json")).json();
   QS = await (await get("questions.json")).json();
+  NOTES = (await (await get("notes.txt")).text()).split(/^===$/m);
   pills($("nav"), ["Overview", ...DATA.topics.map(t => t.t)], topic);
 }
 if (typeof document !== "undefined") start().catch(e => { $("view").textContent = "Could not load: " + e.message + ". Use GitHub Pages or python -m http.server."; });
