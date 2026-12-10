@@ -201,7 +201,18 @@ function parseToml(t) {
 
 let LIST, QS;
 const el = (tag, cls, html = "") => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
-const slides = ids => ids.map(i => { const s = DATA.slides[i - 1]; return `<div class="card card-body mb-2"><h5 class="m-0">${s.title}</h5>${s.lines.map(l => `<p class="mb-1">${l}</p>`).join("")}</div>`; }).join("");
+const KEY = '<p class="small"><span class="hl hl-def">Definition / theorem</span> <span class="hl hl-ex">Example</span> <span class="hl hl-step">Key steps</span></p>';
+function shade(lines) {
+  let kind = "", open = false;
+  return lines.map(l => {
+    const t = l.replace(/<[^>]+>/g, "").trim();
+    const start = /^(Important Fact|Definition|Theorem)/.test(t) ? "def" : /^Example/.test(t) ? "ex" : /^(Solution|Proof|To construct|To encrypt|To decrypt|To analyze)/.test(t) ? "step" : "";
+    if (start) kind = start; else if (kind !== "step" && !open) kind = "";
+    open = kind !== "" && !/[.?)]$/.test(t);
+    return `<p class="mb-1${kind ? " hl-line hl-" + kind : ""}">${l}</p>`;
+  }).join("");
+}
+const slides = ids => ids.map(i => { const s = DATA.slides[i - 1]; return `<div class="card card-body mb-2"><h5 class="m-0">${s.title}</h5>${shade(s.lines)}</div>`; }).join("");
 function solve(id, values) {
   S = []; let ans;
   try { ans = ops[id](values); } catch (e) { ans = "Check the input: " + e.message; }
@@ -235,7 +246,7 @@ function topic(i) {
   view.replaceChildren(sub, body);
   pills(sub, ["📖 Lecture notes", "🧪 Examples", "✏️ Practice + solution", "📝 2-mark questions"], k => {
     if (k === 3) body.innerHTML = QS[i - 1].qs.map(marks).join("");
-    else if (k === 0) body.innerHTML = `<div class="callout book">${QS[i - 1].note}</div>` + slides(Array.from({ length: t.r[1] - t.r[0] + 1 }, (_, j) => t.r[0] + j));
+    else if (k === 0) body.innerHTML = KEY + `<div class="hl-line hl-def mb-2">${QS[i - 1].note}</div>` + slides(Array.from({ length: t.r[1] - t.r[0] + 1 }, (_, j) => t.r[0] + j));
     else if (k === 1) body.replaceChildren(...t.ops.map(simulator));
     else body.innerHTML = t.pr.map(practice).join("");
   });

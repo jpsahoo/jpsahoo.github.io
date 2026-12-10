@@ -102,3 +102,13 @@ tr.dn>td,tr.dn>th{opacity:.45;text-decoration:line-through}
 .chain .tick{color:#15803d;font-size:1.3rem;margin-left:6px}.chain .stop{margin-left:6px;font-size:1.2rem}
 .rag-tag{font-size:12px;font-weight:700;fill:#4f46e5}
 .fig-cap{font-weight:700;font-size:.9rem;color:#334155;margin:4px 0 2px;text-align:center}
+
+/* study colours: blue = definition/theorem, green = example/answer, yellow = key steps */
+.hl,.hl-line,.trace li{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.hl{display:inline-block;padding:2px 10px;border-radius:6px;margin-right:6px}
+.hl-line{padding:5px 10px;border-left:5px solid;border-radius:4px}
+.hl-def{background:#dbeafe;border-color:#2563eb}
+.hl-ex{background:#dcfce7;border-color:#15803d}
+.hl-step{background:#fef3c7;border-color:#d97706}
+.trace li{background:#fef3c7;margin-bottom:4px}
+.trace li.cur{background:#fde68a;border:2px solid #d97706}
