@@ -1,0 +1,7 @@
+[app]
+title = "Congruence and Cryptography Playground"
+subtitle = "Pick an operation, change the numbers, follow the numbered steps."
+
+[limits]
+search = 5000
+sequence = 60
