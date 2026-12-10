@@ -1,0 +1,273 @@
+[
+{
+"note": "Inverse: āa ≡ 1 (mod m); it exists when gcd(a,m)=1.",
+"qs": [
+[
+"Find the inverse of 4 modulo 9.",
+"gcd(4,9)=1, so it exists.",
+"9 = 2·4 + 1",
+"1 = 9 − 2·4",
+"−2 ≡ 7 (mod 9)",
+"Check: 4·7 = 28 ≡ 1.",
+"7"
+],
+[
+"Solve 5x ≡ 3 (mod 11).",
+"gcd(5,11)=1.",
+"5·9 = 45 ≡ 1, so the inverse is 9.",
+"Multiply: x ≡ 9·3 = 27",
+"27 mod 11 = 5",
+"x ≡ 5 (mod 11)"
+],
+[
+"Find the inverse of 19 modulo 26.",
+"26 = 19 + 7; 19 = 2·7 + 5",
+"7 = 5 + 2; 5 = 2·2 + 1",
+"1 = 5 − 2·2 = 3·5 − 2·7",
+"= 3·19 − 8·7",
+"= 11·19 − 8·26",
+"11"
+]
+]
+},
+{
+"note": "Large-integer arithmetic: store a number as its remainders modulo pairwise coprime numbers, add or multiply each part separately, then recover the result with the Chinese remainder theorem.",
+"qs": [
+[
+"Solve x ≡ 1 (mod 3), x ≡ 2 (mod 5).",
+"m = 15, M₁ = 5, M₂ = 3",
+"5y₁ ≡ 1 (mod 3) gives y₁ = 2",
+"3y₂ ≡ 1 (mod 5) gives y₂ = 2",
+"x = 1·5·2 + 2·3·2 = 22",
+"22 mod 15 = 7",
+"x ≡ 7 (mod 15)"
+],
+[
+"Use back substitution: x ≡ 2 (mod 3), x ≡ 3 (mod 4).",
+"x = 3t + 2",
+"3t + 2 ≡ 3 (mod 4)",
+"3t ≡ 1, so t ≡ 3 (mod 4)",
+"t = 4u + 3",
+"x = 12u + 11",
+"x ≡ 11 (mod 12)"
+],
+[
+"Add 25 and 30 using remainders modulo 7 and 11.",
+"25 → (4, 3)",
+"30 → (2, 8)",
+"Add parts: (6, 11)",
+"Reduce: (6, 0)",
+"55 mod 7 = 6 and 55 mod 11 = 0",
+"55"
+]
+]
+},
+{
+"note": "To find aⁿ mod p (p prime, p not dividing a), reduce the exponent n modulo p−1.",
+"qs": [
+[
+"Find 3¹⁰⁰ mod 7.",
+"7 is prime and does not divide 3.",
+"3⁶ ≡ 1 (mod 7)",
+"100 = 16·6 + 4",
+"3¹⁰⁰ ≡ 3⁴ = 81",
+"81 mod 7 = 4",
+"4"
+],
+[
+"Find the inverse of 4 modulo 13 using Fermat.",
+"The inverse is 4¹¹ mod 13.",
+"4² ≡ 3, 4⁴ ≡ 9, 4⁸ ≡ 3",
+"4¹¹ = 4⁸·4²·4",
+"3·3·4 = 36 ≡ 10",
+"Check: 4·10 = 40 ≡ 1.",
+"10"
+],
+[
+"Is 91 a pseudoprime to base 3?",
+"91 = 7·13, so it is composite.",
+"3⁶ = 729 = 8·91 + 1",
+"90 = 6·15",
+"3⁹⁰ = (3⁶)¹⁵ ≡ 1 (mod 91)",
+"Yes"
+]
+]
+},
+{
+"note": "A primitive root of p produces every number 1 to p−1 as a power. The exponent giving a is its discrete logarithm.",
+"qs": [
+[
+"Is 3 a primitive root of 7?",
+"3¹ = 3, 3² ≡ 2",
+"3³ ≡ 6, 3⁴ ≡ 4",
+"3⁵ ≡ 5, 3⁶ ≡ 1",
+"All of 1 to 6 appear.",
+"Yes"
+],
+[
+"Is 2 a primitive root of 7?",
+"2¹ = 2",
+"2² = 4",
+"2³ ≡ 1",
+"Only 1, 2, 4 appear.",
+"No"
+],
+[
+"Find log₂ 7 modulo 11.",
+"2⁴ ≡ 5 (mod 11)",
+"2⁵ ≡ 10",
+"2⁶ ≡ 9",
+"2⁷ ≡ 7",
+"7"
+]
+]
+},
+{
+"note": "A parity check bit is the sum of the bits mod 2. It detects an odd number of bit errors, but not an even number.",
+"qs": [
+[
+"Insert 27, 40, 14 using h(k) = k mod 13 with linear probing.",
+"27 mod 13 = 1: store at 1.",
+"40 mod 13 = 1: occupied.",
+"Store 40 at 2.",
+"14 mod 13 = 1: 1 and 2 occupied.",
+"Store 14 at 3.",
+"Locations 1, 2, 3"
+],
+[
+"Find x₁ to x₄ for x ← (5x + 3) mod 8, x₀ = 1.",
+"x₁ = 8 mod 8 = 0",
+"x₂ = 3 mod 8 = 3",
+"x₃ = 18 mod 8 = 2",
+"x₄ = 13 mod 8 = 5",
+"0, 3, 2, 5"
+],
+[
+"Find the parity check bit for 1011001.",
+"Count the 1s: 4",
+"4 mod 2 = 0",
+"0"
+]
+]
+},
+{
+"note": "ISSN has 8 characters: d₈ ≡ 3d₁ + 4d₂ + 5d₃ + 6d₄ + 7d₅ + 8d₆ + 9d₇ (mod 11), with X for 10.",
+"qs": [
+[
+"Find the UPC check digit for 03600029145.",
+"Odd positions: 0+6+0+2+1+5 = 14",
+"Even positions: 3+0+0+9+4 = 16",
+"Total: 3·14 + 16 = 58",
+"58 + x ≡ 0 (mod 10)",
+"2"
+],
+[
+"Find the ISBN-10 check digit for 030640615.",
+"Products i·xᵢ: 0, 6, 0, 24, 20, 0, 42, 8, 45",
+"Sum = 145",
+"145 = 13·11 + 2",
+"2"
+],
+[
+"Find the ISSN check digit for 0317-847.",
+"Products: 0, 12, 5, 42, 56, 32, 63",
+"Sum = 210",
+"210 mod 11 = 1",
+"1"
+]
+]
+},
+{
+"note": "Vigenère cipher: shift each letter by the matching letter of a repeating keyword, mod 26.",
+"qs": [
+[
+"Encrypt HELLO with the Caesar cipher.",
+"Numbers: 7 4 11 11 14",
+"Add 3: 10 7 14 14 17",
+"Convert to letters.",
+"KHOOR"
+],
+[
+"Decrypt MJQQT (shift k = 5).",
+"Numbers: 12 9 16 16 19",
+"Subtract 5: 7 4 11 11 14",
+"Convert to letters.",
+"HELLO"
+],
+[
+"Find the decryption function for c = (7p + 3) mod 26.",
+"gcd(7,26)=1.",
+"7·15 = 105 ≡ 1",
+"c − 3 ≡ 7p",
+"p ≡ 15(c − 3)",
+"p = 15(c − 3) mod 26"
+],
+[
+"Encrypt CAT with Vigenère key KEY.",
+"CAT = 2, 0, 19",
+"KEY = 10, 4, 24",
+"Sums: 12, 4, 43",
+"Mod 26: 12, 4, 17",
+"MER"
+]
+]
+},
+{
+"note": "RSA is multiplicatively homomorphic: E(M₁)·E(M₂) ≡ E(M₁M₂) (mod n). It is not additively homomorphic.",
+"qs": [
+[
+"For p = 5, q = 11, e = 3, find d.",
+"n = 55",
+"φ = 4·10 = 40",
+"Need 3d ≡ 1 (mod 40).",
+"3·27 = 81 ≡ 1",
+"d = 27"
+],
+[
+"Encrypt M = 7 with public key (55, 3).",
+"C = 7³ mod 55",
+"7³ = 343",
+"343 − 6·55 = 13",
+"13"
+],
+[
+"With key (55, 3), show E(2)·E(3) = E(6).",
+"E(2) = 8",
+"E(3) = 27",
+"8·27 = 216 ≡ 51 (mod 55)",
+"E(6) = 216 ≡ 51",
+"Both equal 51"
+]
+]
+},
+{
+"note": "For a signed secret message, sign with your private key, then encrypt with the receiver's public key.",
+"qs": [
+[
+"Diffie–Hellman: p = 11, a = 2, k₁ = 3, k₂ = 4. Find the key.",
+"Alice sends 2³ = 8",
+"Bob sends 2⁴ ≡ 5",
+"Alice: 5³ = 125 ≡ 4",
+"Bob: 8⁴ ≡ 4 (mod 11)",
+"4"
+],
+[
+"Sign M = 2 with n = 55, d = 27, then verify (e = 3).",
+"S = 2²⁷ mod 55",
+"2¹⁰ ≡ 34, so 2²⁰ ≡ 1",
+"2⁷ = 128 ≡ 18, so S = 18",
+"Verify: 18³ = 5832",
+"5832 mod 55 = 2",
+"Signature 18 is valid"
+],
+[
+"Why does an RSA signature identify the sender?",
+"The sender uses the private key d.",
+"Only the sender knows d.",
+"Anyone can apply the public key e.",
+"A readable result proves the origin.",
+"Only the owner of d could have signed it"
+]
+]
+}
+]
